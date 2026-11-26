@@ -52,23 +52,35 @@ Tracks [HANDOVER-original.md](HANDOVER-original.md): what has and hasn't been ac
 - [x] Wider standalone walkthroughs (`references/front-matter.md`, `code-tour.md`): `grid: {sidebar-width: 0px, body-width: 1050px}` gives the body the empty left-sidebar slot; the TOC margin is unchanged. Left out inside an existing Quarto project. Scenarios 23 and 27 updated; both dogfood walkthroughs re-rendered
     - Checked by headless Edge screenshots at 1920, 1366 and 900px: the body starts at the left edge at 1366, is centred with the TOC at 1920, and collapses as before at 900. Code lines up to about 110 characters no longer clip (snapshot.py:34-42 did at 800px)
     - Trade-off: prose lines run to about 140 characters at full width, longer than the usual readable maximum. If that turns out to grate, the alternative is keeping prose at ~800px and letting code and diagrams extend left (Quarto's `column-page-left`)
-- [x] Before/After tabs on every code-tour block ([HANDOVER-before-after-tabs.md](HANDOVER-before-after-tabs.md)), with changed-line tints, in all Quarto walkthroughs
+- [x] Before/After tabs on every code-tour block (spec was `HANDOVER-before-after-tabs.md`, an untracked note no longer on disk), with changed-line tints, in all Quarto walkthroughs
     - §1 `code-tour.md` "Before and After tabs": always on for `code=all` (no argument); new files and tests stay plain; pure additions show the old lines around the insertion; an intro sentence opens the tour
     - §2 `skills/explain/scripts/before_range.py` maps After lines to old lines via `git diff -U0` hunks (shared parsing in `check_refs.diff_files`), trims blank edges, and prints `startFrom`/`changed`/`filename` for both tabs. Its mapping matched the MOOOD-study prototype's hand-made ranges on 4 blocks
     - §3 `formats.md`: tab heading level is a convention (TOC unaffected); what works inside tabs; mermaid edge labels must be quoted (a label starting with `--` errors only in the browser). SKILL.md step 7 has an optional headless-browser check for `class="error-text"`
     - §4 `check_refs.py`: Before/After tabset structure; line-mark validity (kind per side, no overlap); with `--coverage`, notes for untabbed blocks of modified files (not in callouts) and marks that disagree with the diff; dotfile paths and `./` normalised. 19 new unit tests (57 in all)
     - §5 Scenario 28 and rubric item 19 updated; scenario 27 keeps only the line-mark part of `include-in-header`
     - **Departures from the handover**: tabsets are **not linked** (`group` made the page jump when one tab switched; the checker warns about it). Lines are tinted by kind via `changed=` (yellow), `added=` (green) and `removed=` (red) in file line numbers, plus a ~20-line inline script in `include-in-header`, not the quarto-code-line-style extension. Old and new lines within a hunk are paired by `difflib` similarity (ratio >= 0.5, order-preserving DP in `check_refs.pair_lines`); paired lines are changed. In the c561b3a tour: 44 changed, 56 added, 11 removed lines, all matching in the rendered DOM. For colour-blind readers, a CSS `::after` symbol (`~`, `+`, `−`) sits in the 1em gap between Pandoc's line number and the code (checked by screenshot in both schemes; not copied, as it's generated content). The CSS `2` escape got mangled when written through a shell heredoc, so the files hold a literal U+2212
-    - Extension spike (headless Edge, both schemes) *(observed)*: its `rem` hides the removed lines on a static page, its line numbers are block-relative (ignore `startFrom`), its CSS restyles every code line in the document, and it needs `_extensions/` in the user's repo (the render fails without it). The no-extension version passed every check: marks on the right lines with `startFrom`, annotation-click highlighting unaffected, one self-contained file, readable in both schemes. The parallel note [NOTE-code-line-style-extension.md](NOTE-code-line-style-extension.md) reached the same pitfalls
+    - Extension spike (headless Edge, both schemes) *(observed)*: its `rem` hides the removed lines on a static page, its line numbers are block-relative (ignore `startFrom`), its CSS restyles every code line in the document, and it needs `_extensions/` in the user's repo (the render fails without it). The no-extension version passed every check: marks on the right lines with `startFrom`, annotation-click highlighting unaffected, one self-contained file, readable in both schemes. A parallel note (`NOTE-code-line-style-extension.md`, untracked, no longer on disk) reached the same pitfalls
     - Dogfood: the c561b3a code tour has 16 new Before tabs (20 tabsets, 52 snippets), checker clean with no Before/After notes; all 35 marked blocks tint exactly the diff's lines in the rendered DOM; the key-excerpt walkthrough's one tabset was converted too
     - Not yet done: scenario 28 by a fresh agent; Before-tab annotations judged by anyone but their author; tint colours not checked for colour-blind readers (the tab name carries the meaning too)
     - §"Other findings", length bands: `code-tour.md` now says the word band covers prose outside the tour, and annotations follow the 3x-lines rule
-- [ ] Pre-existing, not yet fixed: in dark mode, inline code inside code-annotation lists renders as white boxes with unreadable text (seen in the code tour, with and without the `grid` change)
+- [x] Fixed (2d1d714): in dark mode, inline code inside code-annotation lists rendered as white boxes with unreadable text. See "In progress" below
 - [ ] Scenarios 22-31 not yet run, in particular by a fresh agent (`claude --plugin-dir .`) with no prior context
 - [ ] Code tours of large changes (the 600-line rule) not yet tried
 - [ ] A code tour's teaching value not yet judged by anyone but its author
 - [ ] GFM output not yet viewed on GitHub (alerts, mermaid, `<details>`)
 - [ ] Quarto quirk to remember: inside an existing Quarto project, `quarto render <file>` writes into the project's output dir, and website projects pick up `kompreni/walkthroughs/` on their next full render. `render=auto` skips rendering there and says so
+
+## Layer 3: persistent knowledge, first step (§4, §9 Phases 3 and 5)
+
+- [x] `skills/explain/scripts/recall.py`: finds walkthroughs anywhere in the repo (`git ls-files -co --exclude-standard`, so `out=` folders count; outside git, `kompreni/walkthroughs/`) by `kompreni.kind: walkthrough`, reads the front matter afresh each run (**no index file**: one less thing to go stale), filters by `--file` (file or folder prefix), `--topic`, `--kind`, `--text`, `--lessons`, `--json`
+    - Stdlib parser for the schema-1 YAML shapes (quoted/plain scalars, flow lists and maps, block lists, block-map list items, `>`/`|` scalars). Anything else is `skipped: <path>: <reason>`, never guessed
+    - Same `base..tip` and `focus` (not dirty) are grouped: this repo's key walkthrough and code tour of c561b3a show as one entry. Lessons are de-duplicated with their sources
+    - Freshness: `foreign` (tip not in the repo: this repo's `examples/`), `unmerged` (tip not an ancestor of HEAD), `dirty`, `changed` (commits since tip on its files, per matched file; deleted files, with rename targets from `git diff -M`), `current`
+    - 15 unit tests (`tests/test_recall.py`), including parsing all four real front matters
+- [x] `/kompreni:recall` skill (`skills/recall/SKILL.md`), model-invocable, description aimed at "before changing files that have walkthroughs". New evidence label *(walkthrough `path`)* in `output-guide.md`. Docs suggest a `CLAUDE.md` line. **No hook** (user decision 2026-11-26): add one only if scenario 34 shows agents don't consult it unprompted
+- [x] Walkthroughs link earlier ones: `recall.py --file` at the end of SKILL.md step 2; optional `kompreni.related` (schema stays 1); an "Earlier walkthroughs" line in the Overview; superseded claims named in "What changed". `check_refs.py` warns on missing `related` paths and on a `kompreni:` block recall can't read (2 tests)
+- [x] Scenario 35 run three times by a headless fresh agent; the runs found and fixed a grouping/duplicate-lessons bug, a version over-claim and a too-narrow fallback. Passes on the third run (`evals/README.md`, Results)
+- [ ] Scenarios 34 and 36 not yet run, in particular whether agents consult recall unprompted (scenario 34, second request)
 
 ## In progress / not yet verified
 
@@ -88,7 +100,7 @@ Tracks [HANDOVER-original.md](HANDOVER-original.md): what has and hasn't been ac
 
 ## Deferred
 
-- [ ] §4 Layer 3 persistent knowledge, §9 Phases 3 and 5. The walkthrough front matter is the starting point, and `kompreni.lessons` is the obvious first thing to index ("gotchas met before with this library"). Next: an index or listing across `kompreni/walkthroughs/`, and how agents find relevant walkthroughs before changing code
+- [ ] §4 Layer 3 persistent knowledge, §9 Phases 3 and 5: first step done (see "Layer 3" above). Still open: Phase 5's duplicated or contradictory knowledge beyond `related` links, hand-written records (decisions without a walkthrough), and whether explain should consult recall
 - [ ] Walkthroughs: re-pin a `dirty: true` walkthrough to a SHA after commit; interactive exercises beyond collapsed Q&A
 - [x] §5 / §9 Phase 4 first mod: `mods/kompreni-offer` (an Explain row above the prompt, shown always by default or only after turns with edits via `show=changes`; fills the command). Validated, type-checked and unit-tested; seen working in VS Code (2026-11-26 screenshots, now in `docs/images/` and the README)
 - [ ] Mods: richer UI (a pane listing changed files, per-file explain), capture of Bash-made changes (e.g. a git snapshot per turn), access to earlier explanations
@@ -102,4 +114,4 @@ Tracks [HANDOVER-original.md](HANDOVER-original.md): what has and hasn't been ac
 
 ## Open questions (§10)
 
-Q10 (simplest MVP) is answered by Layer 1. Q6 and Q7 are partly answered by Layer 2 (see above), pending scenario runs. Q8 (persistent format) has a first draft in the walkthrough front matter. Q9 waits on Layer 3.
+Q10 (simplest MVP) is answered by Layer 1. Q6 and Q7 are partly answered by Layer 2 (see above), pending scenario runs. Q8 (persistent format) has a first draft in the walkthrough front matter. Q9 (how agents retrieve earlier explanations) has a first answer in `/kompreni:recall`, pending scenario 34.

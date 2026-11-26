@@ -47,6 +47,7 @@ After Claude has changed some code:
 /kompreni:explain                 # explain the changes in the chat
 /kompreni:walkthrough             # write them up as a document to keep
 /kompreni:walkthrough code=all    # a code tour: every changed line, annotated
+/kompreni:recall file=src/app.py  # what earlier walkthroughs say about a file
 ```
 
 Or just ask: "explain what you changed" gives you an explanation, and "write a walkthrough of this" gives you the document. Neither runs on its own after a task.
@@ -67,15 +68,16 @@ All three examples cover the same real change. Their sources are in [examples/](
 
 - [Usage](https://bergam0t.github.io/kompreni-claude-code-skill/usage.html): several explanations in one conversation, matching your experience (`level=`), explaining a branch, commit or range, what a walkthrough changes in your repo, and **all options**.
 - [The kompreni-offer mod](https://bergam0t.github.io/kompreni-claude-code-skill/mod.html): the buttons above the prompt, with screenshots, settings and limitations.
-- [How it works](https://bergam0t.github.io/kompreni-claude-code-skill/how-it-works.html): evidence labels, checked references, snapshots and Before/After marks.
+- [Finding earlier walkthroughs](https://bergam0t.github.io/kompreni-claude-code-skill/usage.html#finding-earlier-walkthroughs): `/kompreni:recall`, by file or topic, with how much the code has changed since each, and a `CLAUDE.md` line so Claude checks before editing.
+- [How it works](https://bergam0t.github.io/kompreni-claude-code-skill/how-it-works.html): evidence labels, checked references, snapshots, Before/After marks and recall.
 
 ## Testing
 
-- Unit tests for the reference checker, the snapshot script and the Before-range script: `python -m unittest discover tests`
+- Unit tests for the reference checker, the snapshot, Before-range and recall scripts: `python -m unittest discover tests`
 - Mod tests: `claude plugin test mods/kompreni-offer`
 - Manual scenarios and the scoring rubric: [evals/README.md](evals/README.md)
 - Docs site: `cd site && python _prepare.py && quarto render` (or `quarto preview`). It deploys from main through [.github/workflows/site.yml](.github/workflows/site.yml).
 
 ## Roadmap
 
-Version 0.1.0. Next: persistent knowledge that can be searched across walkthroughs, starting from their front matter. See [HANDOVER-original.md](HANDOVER-original.md).
+Version 0.1.0. `/kompreni:recall` is the first step towards persistent knowledge across walkthroughs. See [HANDOVER-original.md](HANDOVER-original.md).

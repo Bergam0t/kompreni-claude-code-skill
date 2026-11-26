@@ -39,6 +39,19 @@ Read `<explain>/SKILL.md` and follow its step 2 (session mode) or, in history mo
 
 Then read for context and group by purpose, as in explain's steps 3 and 4.
 
+**Earlier walkthroughs.** Look for walkthroughs that already covered any of the changed files:
+
+```
+python <explain>/scripts/recall.py --repo . --json --file <path> [--file <path>]...
+```
+
+Use one `--file` per changed file. Leave out entries whose `freshness.status` is `foreign` (written for another repository). Read each remaining entry's summary, and the parts of the document about the code this change touches. They have three uses:
+- **Links.** List up to five, newest first, in `kompreni.related` (`references/front-matter.md`) and in the Overview (`references/structure.md`). This includes a walkthrough of the same range, such as the key-excerpt walkthrough when you are writing a code tour.
+- **Earlier reasoning.** One may explain why the code being changed was written the way it was. Cite it *(walkthrough `path`)*. It is a claim as of its tip, so check it against the code at `base`.
+- **Superseded claims.** If this change makes something an earlier walkthrough says untrue, say so in "What changed", under the group concerned, with a link. Don't leave the two silently disagreeing. Never edit the earlier walkthrough.
+
+If nothing matches, or Python isn't available, skip this silently.
+
 ## 3. Nothing to write
 
 If nothing changed, say so and stop. Write no file.
@@ -94,7 +107,7 @@ Read these before writing:
 - `<explain>/references/output-guide.md`, "Evidence labels" and "Code snippets and references".
 
 Non-negotiable rules, as in explain:
-- **Label rationale by evidence**: *(code)*, *(stated)*, *(commit `sha`)*, *(PR #n)*, *(observed)* or *(inferred)*. Never invent motives or history.
+- **Label rationale by evidence**: *(code)*, *(stated)*, *(commit `sha`)*, *(PR #n)*, *(observed)*, *(walkthrough `path`)* or *(inferred)*. Never invent motives or history.
 - **Verification is honest.** Report only tests actually run, with their real results. Name untested parts as gaps.
 - **Quote real code only.** Verbatim excerpts carry their location; anything else is marked illustrative.
 - **The document stands alone.** The reader doesn't have this conversation. Never copy the user's chat messages into the document, and never include personal details: it is likely to be committed.

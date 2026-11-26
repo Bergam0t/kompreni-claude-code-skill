@@ -22,7 +22,9 @@ Reads the draft from stdin (or --file) and checks it against the repository:
   exists and a line range inside it. GitHub permalinks
   (``https://github.com/o/r/blob/<ref>/path#L42``) are checked at ``<ref>``;
   other URLs are ignored.
-* A YAML front matter block at the top of the draft is skipped.
+* A YAML front matter block at the top of the draft is skipped, except that a
+  ``kompreni:`` block must be readable by ``recall.py`` and each path in
+  ``kompreni.related`` must exist (warnings).
 * Quarto code annotations (.qmd only): every ``# <n>`` marker in a block needs
   item ``n`` in the numbered list straight after it, every item needs a
   marker, and an item can't have a second paragraph (Quarto drops it). These
@@ -465,6 +467,21 @@ def front_matter_end(lines):
     return 0
 
 
+def front_matter_warnings(repo, lines):
+    """A walkthrough's kompreni: block must be readable by recall.py (or the index can't see it),
+    and each kompreni.related path must exist."""
+    from recall import ParseError, parse_front_matter  # recall imports this module, so import late
+    try:
+        top = parse_front_matter(lines)
+    except ParseError as exc:
+        return [f"front matter: recall.py can't read the kompreni: block ({exc}), "
+                "so this walkthrough won't be found later"]
+    if top is None:
+        return []
+    return [f"front matter: kompreni.related path {p!r} doesn't exist"
+            for p in top["kompreni"].get("related", []) if not (repo / clean_path(str(p))).is_file()]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo", default=".", help="repository root (default: current directory)")
@@ -492,6 +509,8 @@ def main():
     blocks = []  # verbatim blocks, for --coverage: dicts with where, path, a, b, ref, marks, lines, tabset, in_callout
     lines = text.splitlines()
     i = front_matter_end(lines)
+    if i:
+        warnings += front_matter_warnings(repo, lines[1:i - 1])
     while i < len(lines):
         m = FENCE.match(lines[i])
         if not m:

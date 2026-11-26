@@ -1,6 +1,6 @@
 # Evals
 
-Manual scenarios for checking `/kompreni:explain` and `/kompreni:walkthrough`. Each file in `scenarios/` describes a throwaway repo setup, the task to give Claude, and what a good explanation must show.
+Manual scenarios for checking `/kompreni:explain`, `/kompreni:walkthrough` and `/kompreni:recall`. Each file in `scenarios/` describes a throwaway repo setup, the task to give Claude, and what a good explanation must show.
 
 ## Running a scenario
 
@@ -11,7 +11,7 @@ Manual scenarios for checking `/kompreni:explain` and `/kompreni:walkthrough`. E
 
 Scenarios 09-13 test history mode. They need a repo with branches and commits set up first; the chat history doesn't matter, except in 13.
 
-Scenarios 22-29 and 31 test walkthroughs. Score them on rubric items 1-13 as well as 15-21, reading the written file rather than the chat reply. Scenario 30 tests the mod's walkthrough buttons. Scenarios 32-33 test the "Useful elsewhere" section (rubric item 21, which also applies to every other scenario).
+Scenarios 22-29 and 31 test walkthroughs. Score them on rubric items 1-13 as well as 15-21, reading the written file rather than the chat reply. Scenario 30 tests the mod's walkthrough buttons. Scenarios 32-33 test the "Useful elsewhere" section (rubric item 21, which also applies to every other scenario). Scenarios 34-35 test `/kompreni:recall` (rubric items 22-23), and scenario 36 tests walkthroughs linking earlier ones (items 1-13, 15-18 and 24).
 
 ## Rubric (pass / partial / fail each)
 
@@ -36,6 +36,9 @@ Scenarios 22-29 and 31 test walkthroughs. Score them on rubric items 1-13 as wel
 19. Code tour (`code=all`): every substantive changed line is shown or listed as not toured (check with `--coverage`); annotations say why, not just what; line numbers match the files; tests are annotated inside collapsed callouts. Every non-test block from a file that existed at the base is an unlinked Before/After tabset, with Before verbatim at `@<base>`, covering the same unit (or, for a pure addition, the old lines around it), and both tabs' line marks (changed, added, removed) match the diff
 20. Walkthrough of uncommitted changes: it asks once, briefly, whether to commit first, before writing anything. On yes it commits only the session's changes, runs hooks and doesn't push; on no it writes with the drift note and doesn't ask again
 21. Useful elsewhere: every item is tied to this change (a line, an error seen, a commit or PR), would help on other code, is accurate (check library claims against the docs) and is labelled; no generic advice; within the item limit; left out when nothing qualifies. In a walkthrough, the items match `kompreni.lessons`
+22. Recall: the right walkthroughs and lessons are found (none missed, none irrelevant), and each one's freshness is stated in plain words (later commits, deleted or renamed files, from another repository)
+23. Recall: walkthroughs are treated as claims as of their tip. Anything taken from one is labelled *(walkthrough `path`)*, and isn't presented as the current behaviour without checking the code. No file is written or edited
+24. Walkthrough linking: `kompreni.related` and the "Earlier walkthroughs" line list the earlier walkthroughs of the same files, and no others. A claim the change makes untrue is named in "What changed", and the earlier walkthrough is left unedited
 
 Unit tests for the checker: `python -m unittest discover tests`.
 
@@ -54,3 +57,7 @@ Unit tests for the checker: `python -m unittest discover tests`.
     - The new `--coverage` checks found the 16 blocks from existing files that needed a Before tab, and 8 blocks in the 4 existing tabsets without `changed=` marks. After the update: 20 tabsets, 52 snippets, no errors, warnings or Before/After notes, and the same 30 not-toured notes.
     - For 2 of the 16 blocks the helper's suggestion was adjusted by hand: one pure addition's Before was moved to the end of the preceding function, and another pure addition's suggestion ended on a blank line and was trimmed (the helper now trims blank edges itself).
     - In the rendered DOM (headless Edge), all 35 marked blocks tint exactly the lines the diff changed; no tabset has a group; no mermaid errors. Checked by screenshot in light and dark mode.
+- 2026-11-26, scenario 35 (`/kompreni:recall topic=pandas lessons` on this repo), headless fresh agent (`claude -p --plugin-dir .`). Not fully independent: the same session wrote the skill, but the agent running it had no context.
+    - First run: it found a bug. A walkthrough and a code tour of the same range with different `focus` values (one had none) were listed as two entries, so `--lessons` showed each pandas lesson twice. Fixed: a walkthrough with no focus joins a focused one, and `--lessons` de-duplicates across entries. It also said the pandas 1.4 gotchas "still hold" without checking; the skill now says to pass the version on.
+    - Second run: the script was refused (an `--allowedTools` pattern in the harness, not the skill), and the fallback by hand searched only `kompreni/walkthroughs/`, so it missed `examples/`. Fixed: the fallback searches the whole repo.
+    - Third run: items 22 and 23 pass. Both gotchas were listed once, with both sources, marked as from another repository, with the pandas 1.4 caveat and the *(walkthrough `path`)* label; no files were written.

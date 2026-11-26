@@ -154,6 +154,20 @@ class CheckRefsTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("checked 1 reference", out)
 
+    def test_related_paths_must_exist(self):
+        draft = ("---\nkompreni:\n  kind: walkthrough\n  files: [src/a.py]\n"
+                 "  related: [src/a.py, kompreni/walkthroughs/gone.qmd]\n---\n\nSee `src/a.py:2`.\n")
+        code, out = self.run_qmd(draft)
+        self.assertEqual(code, 0, out)
+        self.assertIn("kompreni.related path 'kompreni/walkthroughs/gone.qmd' doesn't exist", out)
+        self.assertNotIn("'src/a.py' doesn't exist", out)
+
+    def test_unreadable_kompreni_block_warned(self):
+        draft = "---\nkompreni:\n  kind: walkthrough\n  files: [src/a.py\n---\n\nSee `src/a.py:2`.\n"
+        code, out = self.run_qmd(draft)
+        self.assertIn("recall.py can't read the kompreni: block (unclosed [ list)", out)
+        self.assertIn("1 warning(s)", out)
+
     def test_permalink_checked_at_its_ref(self):
         good = "See [f](https://github.com/o/r/blob/feature/src/a.py#L9-L10).\n"
         code, out = self.run_check(good)

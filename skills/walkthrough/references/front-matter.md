@@ -72,6 +72,7 @@ kompreni:
   tests: "pytest tests/test_upload.py: 14 passed"
   lessons:
     - {kind: pattern, topic: "retries", summary: "Classify errors as retryable before retrying: retrying a 4xx only delays the failure."}
+  related: [kompreni/walkthroughs/2026-10-02-batch-uploads.qmd]
   snapshot: {tree: 8c1e..., head: 51d0a3b7c9de...}
 ---
 ```
@@ -103,7 +104,10 @@ The same, without the `format:` key.
 | `kompreni.code` | yes | `key` (key excerpts) or `all` (a code tour; see `code-tour.md`, which also switches `code-annotations` to `below`) |
 | `kompreni.tests` | yes | What was run and the result, in one line, or `"none run"`. In history mode, the CI summary or `"no results available"` |
 | `kompreni.lessons` | if any | One entry per item in "Useful elsewhere", in the same order: `kind` (`gotcha`, `pattern` or `technique`), `topic` (the library, tool or area, such as `"pandas"` or `"git on Windows"`, plus a version when the item depends on it), and `summary` (one sentence that makes sense alone). Leave the key out when the section is left out. These let later tools find a gotcha across all walkthroughs |
+| `kompreni.related` | if any | Repo-relative paths of earlier walkthroughs that covered any of the same files, newest first, at most 5, in a flow list. Found with `recall.py` (SKILL.md step 2). Leave the key out when there are none. The checker warns if a path doesn't exist |
 | `kompreni.snapshot` | session mode | `{tree: <sha>, head: <sha>}` from `snapshot.py` |
 | `kompreni.focus` | if given | The `focus=` value |
+
+`recall.py` reads this block to find walkthroughs later. It reads the shapes shown above: plain or quoted scalars, `[...]` lists, `{...}` maps, and block lists. If it can't read the block, the checker warns, and the walkthrough would be invisible to `/kompreni:recall`.
 
 Get every SHA from git (`git rev-parse <ref>`), never from memory. Don't add fields that aren't listed here; propose them as a change to this file instead.

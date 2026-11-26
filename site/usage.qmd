@@ -74,9 +74,10 @@ If the changes aren't committed yet, it first asks whether to commit them, sayin
 - annotated excerpts and before/after comparisons: in Quarto, Before/After tabs with the changed, added and removed lines marked; in Markdown, two labelled blocks;
 - a diagram, only if the flow changed;
 - the decisions with their evidence, honest verification, limitations, and a few questions with hidden answers (`quiz=off` to leave them out);
-- "Useful elsewhere", when the change teaches something that applies beyond it (also listed in the front matter, so these lessons can be searched across walkthroughs later).
+- "Useful elsewhere", when the change teaches something that applies beyond it (also listed in the front matter, so `/kompreni:recall` can find these lessons later);
+- links to earlier walkthroughs of the same files, if there are any.
 
-It's **proportionate**: for a small change it suggests `/kompreni:explain` instead, and asks before writing. The **front matter** records the range, commits, files, level and tests (`kompreni:` in the YAML). This is the start of Kompreni's searchable change history.
+It's **proportionate**: for a small change it suggests `/kompreni:explain` instead, and asks before writing. The **front matter** records the range, commits, files, level and tests (`kompreni:` in the YAML). `/kompreni:recall` searches it: see [Finding earlier walkthroughs](#finding-earlier-walkthroughs).
 
 ### Code tours
 
@@ -89,6 +90,35 @@ It's **proportionate**: for a small change it suggests `/kompreni:explain` inste
 - A code tour is always `.qmd`, rendered to HTML only if Quarto is installed. With `format=md`, it asks which you want.
 
 The walkthrough shares `level=`, `focus=` and history mode with `/kompreni:explain`. It covers the whole conversation by default (`scope=all`).
+
+## Finding earlier walkthroughs
+
+`/kompreni:recall` finds the walkthroughs that already covered some files or a topic, and the lessons they recorded, and says how much the code has changed since each was written:
+
+```text
+/kompreni:recall file=src/upload.py       # what do earlier walkthroughs say about this file?
+/kompreni:recall file=src/                # ...or anything in this folder
+/kompreni:recall topic=pandas lessons     # gotchas, patterns and techniques recorded about pandas
+/kompreni:recall text="retry"             # search titles, summaries and lessons
+```
+
+Each result gives its freshness: whether later commits touched its files, whether files have since been deleted or renamed, and whether it was written for another repository (its lessons may still apply). Claude treats a walkthrough as a claim about the code as it was then, labels anything it takes from one *(walkthrough `path`)*, and checks it against the current code before relying on it. Recall reads and writes nothing else. There is no index to keep up to date: the walkthroughs' front matter is read afresh each time.
+
+Claude can also use it on its own, before changing files that have walkthroughs. To make that more dependable, add a line to your project's `CLAUDE.md`:
+
+```markdown
+- Before changing files under src/, run /kompreni:recall with those files, and apply any gotchas it finds.
+```
+
+New walkthroughs link to earlier ones that covered the same files (`kompreni.related` in the front matter), and say so when the change makes something an earlier walkthrough said untrue.
+
+| Option | Values |
+|---|---|
+| `file` | A file or folder; repeat it for several |
+| `topic` | Text in a lesson's topic, such as `pandas` |
+| `kind` | `gotcha`, `pattern` or `technique` |
+| `text` | Text in a title, summary, focus or lesson |
+| `lessons` | List only the lessons |
 
 ## All options
 

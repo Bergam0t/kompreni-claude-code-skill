@@ -19,7 +19,7 @@ Omit any section that would be empty.
 1. **In one paragraph**: the purpose of the changes and the problem they address.
 2. **Concepts used here** (not at `advanced`, and only when something qualifies): the language constructs, patterns and library APIs the reader needs in order to follow the change. See `levels.md`. Its words don't count towards the length limit.
 3. **What changed, by purpose**: per group, what the code did before, what it does now, and the key file:line references. Describe behaviour, not edits.
-4. **Why it was done this way**: the important decisions, and the alternatives where they are known. Label each with its evidence: *(code)*, *(stated)*, *(commit `sha`)*, *(PR #n)*, *(observed)* or *(inferred)*.
+4. **Why it was done this way**: the important decisions, and the alternatives where they are known. Label each with its evidence: *(code)*, *(stated)*, *(commit `sha`)*, *(PR #n)*, *(observed)*, *(walkthrough `path`)* or *(inferred)*.
 5. **How the pieces fit together**: how the changed components interact with each other and the existing code.
 6. **Limitations and knock-on effects**: what could break, assumptions made, anything now inconsistent elsewhere.
 7. **Verification**: tests added or changed, and tests actually run in this conversation with their real results. Name untested parts as gaps. If nothing was run, say "nothing was run". In history mode, report the PR's CI results instead (see `history-mode.md`).
@@ -44,6 +44,7 @@ Standard, plus a small ASCII flow in "How the pieces fit together" when it clari
 - *(commit `abc1234`)*: from that commit's message. It's the author's claim, not verified fact.
 - *(PR #n)*: from that pull request's description or review comments.
 - *(observed)*: seen in this session: an error message, a failing or flaky test, a command's output. Say what was seen. Session mode only.
+- *(walkthrough `path`)*: from an earlier Kompreni walkthrough (found with `scripts/recall.py`). It describes the code as it was at its own tip, so check it against the code it is about before relying on it.
 - *(inferred)*: your reasoning from the above. Say "probably" or "presumably". If you have no basis at all, say the reason isn't recorded.
 
 Don't attribute intent without one of these.

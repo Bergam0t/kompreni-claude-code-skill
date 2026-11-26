@@ -18,7 +18,7 @@ In this order. Omit any that would be empty. Section headings are `##`, with an 
 
 | # | Section | Contents |
 |---|---|---|
-| 1 | **Overview** | The purpose in one paragraph, then an "At a glance" callout: scope (session, branch, commit or range, with SHAs), the main files, the commits, and what the reader will be able to do after reading. Add the drift note here if `dirty: true` |
+| 1 | **Overview** | The purpose in one paragraph, then an "At a glance" callout: scope (session, branch, commit or range, with SHAs), the main files, the commits, and what the reader will be able to do after reading. If there are earlier walkthroughs of the same files (`kompreni.related`), add one "Earlier walkthroughs" line with relative links to them. Add the drift note here if `dirty: true` |
 | 2 | **The problem** | What was wrong, missing or awkward, and who or what it affected. Evidence-labelled |
 | 3 | **Before** | How the relevant behaviour worked, traced with the running example. Cite the old code with `@<base>` snippets or references |
 | 4 | **Concepts used here** | Per `levels.md`. Not at `advanced`. In `qmd`, each concept may be a short callout |

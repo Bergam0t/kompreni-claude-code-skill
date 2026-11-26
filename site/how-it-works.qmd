@@ -17,6 +17,7 @@ Every reason is labelled with its source, so motives and history are never made 
 | *(stated)* | Someone said it in the conversation |
 | *(observed)* | It was seen happening in the session, such as an error or a test result |
 | *(commit `sha`)*, *(PR #n)* | A commit message or pull request says it (history mode) |
+| *(walkthrough `path`)* | An earlier Kompreni walkthrough says it. True as of when it was written; checked against the current code before being relied on |
 | *(inferred)* | Claude's own reasoning |
 
 ## Checked references
@@ -31,10 +32,14 @@ To make "since the previous explanation" reliable, each explanation of this sess
 
 In Quarto, the lines a change touched are tinted yellow (changed), green (added) or red (removed; never hidden), with a `~`, `+` or `−` beside the line number so the kind doesn't rely on colour. A second script, [`before_range.py`](https://github.com/Bergam0t/kompreni-claude-code-skill/blob/main/skills/explain/scripts/before_range.py), maps each After block to the matching old lines through the diff, and gives these marks.
 
+## Recall and freshness
+
+[`recall.py`](https://github.com/Bergam0t/kompreni-claude-code-skill/blob/main/skills/explain/scripts/recall.py) finds walkthroughs anywhere in the repo (tracked or untracked, not ignored) by their `kompreni:` front matter, and reads them afresh each time, so there's no index to go stale or conflict. Walkthroughs of the same commits and focus, such as a walkthrough and a code tour of one change, show as one result. Each result is checked against git: how many later commits touched its files, which of them have been deleted or renamed, and whether its commits are in your branch's history, or in this repository at all. The reference checker warns if a walkthrough's front matter can't be read this way, since recall would then miss it.
+
 ## Relation to codebase-tutorial
 
 [codebase-tutorial](https://github.com/Bergam0t/tutorial-codebase-knowledge-claude-code-skill) explains how a codebase works. Kompreni explains how and why it changed.
 
 ## Roadmap
 
-Version 0.1.0. Next: persistent knowledge that can be searched across walkthroughs, starting from their front matter.
+Version 0.1.0. Searching walkthroughs (`/kompreni:recall`) is the first step towards persistent knowledge. Next: learning from use whether agents consult it unprompted, or whether a hook should surface earlier walkthroughs when a file is first edited.

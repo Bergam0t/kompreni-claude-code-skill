@@ -38,6 +38,13 @@
     - Asks before writing up uncommitted changes whether to commit them first, briefly saying why and what it would commit (only the session's own changes, never pushed). If not, the walkthrough carries a visible drift note; committed, pushed tips get GitHub permalinks
     - YAML front matter (`kompreni:` with range, commits, files, level, tests) as the starting point for searchable change history
     - Deep explanations now end by offering the matching walkthrough command
+- Add `/kompreni:recall`, which finds earlier walkthroughs and the lessons they recorded, by file, folder, topic or text
+    - Says how fresh each one is: later commits that touched its files, files since deleted or renamed, and walkthroughs whose commits aren't in the current branch or in this repository
+    - Treats walkthroughs as claims about the code as it was then, labelled *(walkthrough `path`)*, to be checked against the current code; writes nothing
+    - Claude may use it on its own before changing files that have walkthroughs; the docs suggest a `CLAUDE.md` line to make that more dependable
+    - `skills/explain/scripts/recall.py` reads the walkthroughs' front matter afresh each time (no index file), and shows a walkthrough and a code tour of the same change as one result
+- Walkthroughs link to earlier walkthroughs of the same files (`kompreni.related` and an "Earlier walkthroughs" line), and say when the change makes something an earlier one said untrue
+    - `check_refs.py` warns when a `related` path doesn't exist, or when the `kompreni:` front matter can't be read by `recall.py`
 - `check_refs.py` understands Quarto code blocks (`filename="path:lines"` captions, `.illustrative`, `{mermaid}`, annotation markers), errors on executable `{python}` cells, skips YAML front matter, and checks GitHub permalinks at their commit
 - Add code tours: `/kompreni:walkthrough code=all`
     - Shows all the substantive changed code with a little context, in call-flow order, explained line by line with Quarto code annotations (`code-annotations: below`, so clicking an explanation highlights its lines)
