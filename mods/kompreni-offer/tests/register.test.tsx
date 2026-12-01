@@ -454,3 +454,66 @@ test('a session-mode walkthrough resets the count, typed or invoked; a history-m
   await editTurn('/repo/d.py')
   expect(await rowText()).toBe('Kompreni: 2 files changed since the last explanation.')
 })
+
+// Checkpoint: moves the baseline without explaining.
+
+test('a typed checkpoint resets the count and says so; a later explanation switches the wording back', async ($, on) => {
+  const { editTurn, rowText } = setUp($, on)
+  await editTurn('/repo/a.py')
+  await editTurn('/repo/b.py')
+  await $.prompt.submit({ ...typed('/kompreni:checkpoint'), command: { name: 'kompreni:checkpoint', args: '' } })
+  await $.turn.complete(turn())
+  expect(await rowText()).toBe('Kompreni: no file edits seen since the checkpoint.')
+  await editTurn('/repo/c.py')
+  expect(await rowText()).toBe('Kompreni: 1 file changed since the checkpoint.')
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'vscode' })
+  expect(await ui.find({ key: 'scope' })).toBeDefined()
+  await ui.select({ key: 'scope', value: 'all' })
+  await ui.unmount()
+  expect(await rowText()).toBe('Kompreni: 3 files changed in this conversation.')
+
+  const back = await $.ui.mount({ ...BAND, surface: 'vscode' })
+  await back.select({ key: 'scope', value: 'new' })
+  await back.unmount()
+  await $.prompt.submit({ ...typed('/kompreni:explain'), command: { name: 'kompreni:explain', args: '' } })
+  await $.turn.complete(turn())
+  await editTurn('/repo/d.py')
+  expect(await rowText()).toBe('Kompreni: 1 file changed since the last explanation.')
+})
+
+test('Checkpoint fills the checkpoint command, only when it is installed and something changed', async ($, on) => {
+  const { editTurn, rowText } = setUp($, on)
+  const filled = withCommands(on, ['kompreni:explain', 'kompreni-checkpoint'])
+  const empty = await $.ui.mount({ ...BAND, surface: 'vscode' })
+  expect(await empty.find({ key: 'checkpoint' })).toBeUndefined()
+  await empty.unmount()
+
+  await editTurn('/repo/a.py')
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  await ui.press({ key: 'checkpoint' })
+  await ui.unmount()
+  expect(filled).toEqual(['/kompreni-checkpoint'])
+  expect(await rowText()).toBeUndefined() // filling hid the row; the count resets only when it runs
+})
+
+test('no Checkpoint button without the checkpoint skill', async ($, on) => {
+  const { editTurn } = setUp($, on)
+  withCommands(on, ['kompreni:explain'])
+  await editTurn('/repo/a.py')
+  const without = await $.ui.mount({ ...BAND, surface: 'vscode' })
+  expect(await without.find({ key: 'explain' })).toBeDefined()
+  expect(await without.find({ key: 'checkpoint' })).toBeUndefined()
+  await without.unmount()
+})
+
+test('Checkpoint never overwrites a draft', async ($, on) => {
+  const { editTurn } = setUp($, on)
+  const filled = withCommands(on, ['kompreni:checkpoint'], 'half-typed')
+  await editTurn('/repo/a.py')
+  const ui = await $.ui.mount({ ...BAND, surface: 'vscode' })
+  await ui.press({ key: 'checkpoint' })
+  expect(filled).toEqual([])
+  expect(await ui.find({ key: 'checkpoint' })).toBeDefined()
+  await ui.unmount()
+})

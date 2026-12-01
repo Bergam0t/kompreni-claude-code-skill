@@ -10,7 +10,7 @@ If `depth` wasn't given, pick from the grouped changes:
 | **standard** | Everything in between (the default when unsure) | About 500 words |
 | **deep** | Several interacting groups, an architecture or interface change, a migration, or concurrency or security implications | Up to about 1000 words |
 
-State the depth and the level (see `levels.md`) in a few words at the start, so the user can ask for more or less. When the explanation covers only changes since an earlier one (`scope=new`), say so in the same line, e.g. "Changes since the last explanation.".
+State the depth and the level (see `levels.md`) in a few words at the start, so the user can ask for more or less. When the explanation covers only changes since an earlier one (`scope=new`), say so in the same line, e.g. "Changes since the last explanation." (or "Changes since the checkpoint." after a `/kompreni:checkpoint`).
 
 ## Standard structure
 

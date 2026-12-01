@@ -1,5 +1,9 @@
 # 0.1.0
 
+- Add `/kompreni:checkpoint`, which starts the next explanation from the current point without explaining anything
+    - Records a `Kompreni snapshot:` line, like an explanation, and changes no files; only you can run it, never Claude by itself
+    - `/kompreni:explain` (and `/kompreni:walkthrough scope=new`) cover only the changes after the latest explanation, walkthrough or checkpoint, and say when they start from a checkpoint; `scope=all` still covers the whole conversation
+    - The `kompreni-offer` mod gains a **Checkpoint** button that fills in the command; running it resets the count, and the row says "since the checkpoint" (mod version 0.1.4)
 - Add `/kompreni:explain`, a Claude Code skill that explains an agent's changes in the conversation
     - Collects changes from git and the conversation, and separates changes the session didn't make
     - Groups changes by purpose and picks a brief, standard or deep explanation

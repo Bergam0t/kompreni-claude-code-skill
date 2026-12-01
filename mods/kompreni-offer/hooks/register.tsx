@@ -10,6 +10,8 @@ const allEdited = atom({ plugin: 'kompreni-offer', key: 'allEdited' } as const, 
 const scope = atom({ plugin: 'kompreni-offer', key: 'scope' } as const, 'new')
 // With show=always: hidden by Dismiss (or by filling the prompt) until the next turn finishes.
 const isDismissed = atom({ plugin: 'kompreni-offer', key: 'isDismissed' } as const, false)
+// What set the current baseline: an explanation (or walkthrough), or a checkpoint. Changes the wording.
+const lastMark = atom({ plugin: 'kompreni-offer', key: 'lastMark' } as const, 'explain')
 
 // Settings kept across sessions in $.store.
 const LEVEL = 'level'
@@ -33,8 +35,9 @@ const AUTO_LABELS: Record<string, string> = {
 export const optionsFor = (kind: 'depth' | 'level', values: string[]) =>
   values.map(value => (value === 'auto' ? { value, label: AUTO_LABELS[kind] } : { value }))
 
-const SCOPES = [
-  { value: 'new', label: 'since last explanation' },
+/** The Scope picker's options; 'new' is named after what set the baseline. */
+const scopesFor = (mark: Mark) => [
+  { value: 'new', label: mark === 'checkpoint' ? 'since checkpoint' : 'since last explanation' },
   { value: 'all', label: 'whole conversation' },
 ]
 // The explain skill's names: as a plugin, then as a plain skill (e.g. a junction).
@@ -43,6 +46,10 @@ const KNOWN_COMMANDS = ['kompreni:explain', 'kompreni-explain']
 const WALKTHROUGH_COMMANDS = ['kompreni:walkthrough', 'kompreni-walkthrough']
 // Walkthroughs take only these depths; brief and auto leave the size to the skill's own gate.
 const WALKTHROUGH_DEPTHS = ['standard', 'deep']
+// The checkpoint skill's names: it moves the baseline without explaining. Older installs: no button.
+const CHECKPOINT_COMMANDS = ['kompreni:checkpoint', 'kompreni-checkpoint']
+
+type Mark = 'explain' | 'checkpoint'
 
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'NotebookEdit'])
 // History-mode runs explain a branch or commits, not this session's edits.
@@ -86,13 +93,13 @@ export const buildWalkthroughPrompt = (command: string, depth: string, level: st
   return parts.join(' ')
 }
 
-/** The walkthrough command to fill, if that skill is installed. */
-async function resolveWalkthrough($: EngineInterface): Promise<string | undefined> {
+/** The first of `names` that is installed (the walkthrough or checkpoint command), if any. */
+async function resolveInstalled($: EngineInterface, names: string[]): Promise<string | undefined> {
   try {
-    const names = new Set((await $.command.list()).map(c => c.name))
-    return WALKTHROUGH_COMMANDS.find(name => names.has(name))
+    const installed = new Set((await $.command.list()).map(c => c.name))
+    return names.find(name => installed.has(name))
   } catch {
-    return undefined // never break the row over a failed lookup: just no walkthrough buttons
+    return undefined // never break the row over a failed lookup: just no button
   }
 }
 
@@ -105,20 +112,23 @@ async function resolveCommand($: EngineInterface): Promise<string | undefined> {
 }
 
 /**
- * Whether a run of `name` with `args` is a session-mode Kompreni explanation or walkthrough.
- * Both end with a snapshot line, so the next explanation starts after them.
+ * Whether a run of `name` with `args` sets a new baseline: a session-mode Kompreni explanation
+ * or walkthrough ('explain'), or a checkpoint. Each ends with a snapshot line, so the next
+ * explanation starts after it.
  */
-async function isSessionExplain($: EngineInterface, name: string, args: string): Promise<boolean> {
+async function baselineKind($: EngineInterface, name: string, args: string): Promise<Mark | undefined> {
+  if (CHECKPOINT_COMMANDS.includes(name)) return 'checkpoint'
   const chosen = await $.store.get(COMMAND)
   const isExplain = KNOWN_COMMANDS.includes(name) || WALKTHROUGH_COMMANDS.includes(name) || name === chosen
-  return isExplain && !HISTORY_ARGS.test(args)
+  return isExplain && !HISTORY_ARGS.test(args) ? 'explain' : undefined
 }
 
-/** An explanation ran: what it covered no longer counts as unexplained. */
-async function markExplained($: EngineInterface): Promise<void> {
+/** An explanation or checkpoint ran: the changes before it no longer count as new. */
+async function markExplained($: EngineInterface, kind: Mark): Promise<void> {
   await update($, sinceExplain, () => [])
   await update($, isVisible, () => false)
   await update($, hasExplained, () => true)
+  await update($, lastMark, () => kind)
 }
 
 export const register: Register = on => {
@@ -139,9 +149,8 @@ export const register: Register = on => {
   on('prompt.submit', async ($, e, next) => {
     turnEdits = 0
     await update($, isVisible, () => false)
-    if (e.command !== undefined && (await isSessionExplain($, e.command.name, e.command.args))) {
-      await markExplained($)
-    }
+    const kind = e.command === undefined ? undefined : await baselineKind($, e.command.name, e.command.args)
+    if (kind !== undefined) await markExplained($, kind)
     return next(e)
   }).catch(($, e, next) => next(e)) // never block a prompt over a failed offer
 
@@ -158,7 +167,8 @@ export const register: Register = on => {
         await update($, allEdited, add)
       }
     } else if (e.tool === 'Skill' && input.skill !== undefined) {
-      if (await isSessionExplain($, input.skill, input.args ?? '')) await markExplained($)
+      const kind = await baselineKind($, input.skill, input.args ?? '')
+      if (kind !== undefined) await markExplained($, kind)
     }
     return ran
   }).catch(($, e, next) => next(e)) // never block or change a tool call
@@ -190,7 +200,7 @@ export const register: Register = on => {
     if (args.command !== undefined) await $.store.set(COMMAND, args.command.replace(/^\//, ''))
 
     const command = (await resolveCommand($)) ?? 'not found (set command=)'
-    const walkthrough = await resolveWalkthrough($)
+    const walkthrough = await resolveInstalled($, WALKTHROUGH_COMMANDS)
     const pending = (await read($, sinceExplain)).length
     const lines = [
       `Kompreni offer: ${text(await $.store.get(ENABLED), 'on')}`,
@@ -199,7 +209,7 @@ export const register: Register = on => {
       `level: ${text(await $.store.get(LEVEL), 'auto')}`,
       `command: /${command}`,
       `walkthrough: ${walkthrough === undefined ? 'not installed' : `/${walkthrough}`}`,
-      `files changed since the last explanation: ${pending}`,
+      `files changed since the last explanation or checkpoint: ${pending}`,
       ...errors,
     ]
     return { text: lines.join('\n') }
@@ -221,7 +231,9 @@ export const register: Register = on => {
     const chosenScope = explained ? await read($, scope) : 'new'
     const isAll = chosenScope === 'all'
     const files = isAll ? await read($, allEdited) : pending
-    const since = explained && !isAll ? 'since the last explanation' : 'in this conversation'
+    const mark: Mark = (await read($, lastMark)) === 'checkpoint' ? 'checkpoint' : 'explain'
+    const sinceMark = mark === 'checkpoint' ? 'since the checkpoint' : 'since the last explanation'
+    const since = explained && !isAll ? sinceMark : 'in this conversation'
     const { Box, Button, Select, Text } = $.ui.resolve(e)
     const n = files.length
     // Edits made only through shell commands aren't seen here, but the skill still finds them in git.
@@ -259,12 +271,15 @@ export const register: Register = on => {
       await fill(buildPrompt(command, nowDepth, nowLevel, nowScope))
     }
 
-    const walkthroughCommand = await resolveWalkthrough($)
+    const walkthroughCommand = await resolveInstalled($, WALKTHROUGH_COMMANDS)
     const walkthrough = async (code: 'key' | 'all') => {
       if (walkthroughCommand === undefined) return
       const { depth: nowDepth, level: nowLevel } = await chosen()
       await fill(buildWalkthroughPrompt(walkthroughCommand, nowDepth, nowLevel, code))
     }
+
+    // Only when there is something new to skip past: with nothing pending, a checkpoint changes nothing.
+    const checkpointCommand = n > 0 ? await resolveInstalled($, CHECKPOINT_COMMANDS) : undefined
 
     const buttons = (
       <Box flexDirection="row" gap={1}>
@@ -274,6 +289,9 @@ export const register: Register = on => {
         )}
         {walkthroughCommand !== undefined && (
           <Button key="code-tour" label="Code tour" onPress={() => void walkthrough('all')} />
+        )}
+        {checkpointCommand !== undefined && (
+          <Button key="checkpoint" label="Checkpoint" onPress={() => void fill(`/${checkpointCommand}`)} />
         )}
         <Button key="dismiss" label="Dismiss" onPress={() => void hide()} />
       </Box>
@@ -313,7 +331,7 @@ export const register: Register = on => {
             <Select
               key="scope"
               value={chosenScope}
-              options={SCOPES}
+              options={scopesFor(mark)}
               onSelect={value => void update($, scope, () => (value === 'all' ? 'all' : 'new'))}
             />,
           )}

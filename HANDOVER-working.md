@@ -82,6 +82,13 @@ Tracks [HANDOVER-original.md](HANDOVER-original.md): what has and hasn't been ac
 - [x] Scenario 35 run three times by a headless fresh agent; the runs found and fixed a grouping/duplicate-lessons bug, a version over-claim and a too-narrow fallback. Passes on the third run (`evals/README.md`, Results)
 - [ ] Scenarios 34 and 36 not yet run, in particular whether agents consult recall unprompted (scenario 34, second request)
 
+## Issue #1: checkpoint ("reset") so the next explanation starts here
+
+- [x] `/kompreni:checkpoint` (`skills/checkpoint/SKILL.md`): runs explain's `snapshot.py` and prints a `Kompreni snapshot:` line without explaining. `disable-model-invocation: true`, so only the user (or the mod's button) moves the baseline. Named "checkpoint", not "reset", so it doesn't read like `git reset`
+- [x] Explain and walkthrough treat a checkpoint's snapshot line as a `scope=new` baseline, open with "since the checkpoint", and don't call pre-checkpoint changes explained. No git: a `Kompreni checkpoint: no snapshot` line marks where to count edits from
+- [x] Mod 0.1.4: a **Checkpoint** button (full row only, when the skill is installed) fills the command; running it resets the count, and the row and Scope picker say "since the checkpoint". 4 new tests pass (`claude plugin test`), validate passes
+- [ ] Scenarios 37 (checkpoint, then explain) and 38 (mod button) not yet run; not tried live
+
 ## In progress / not yet verified
 
 - [x] `examples/` (explain, walkthrough, code tour of one real change) is linked from the README via GitHub Pages URLs. Pages enabled from main, root (2026-11-26); the github.io links redirect to sammirosser.com

@@ -3,7 +3,7 @@ title: "The kompreni-offer mod"
 subtitle: "Optional buttons above Claude Code's prompt box."
 ---
 
-A mod is a plugin that changes Claude Code's own interface. The kompreni-offer mod shows a row above the prompt whenever Claude isn't working. It counts the files changed since the last explanation, and has depth and level pickers and **Explain**, **Walkthrough** and **Code tour** buttons that fill in the command for you. Kompreni works fine without it.
+A mod is a plugin that changes Claude Code's own interface. The kompreni-offer mod shows a row above the prompt whenever Claude isn't working. It counts the files changed since the last explanation, and has depth and level pickers and **Explain**, **Walkthrough**, **Code tour** and **Checkpoint** buttons that fill in the command for you. Kompreni works fine without it.
 
 ![The row above the prompt in VS Code: "18 files changed in this conversation", Depth and Level pickers, and Explain, Walkthrough, Code tour and Dismiss buttons](images/mod/row.png)
 
@@ -32,6 +32,8 @@ Mods are a new, evolving part of Claude Code, and run as code inside it. Read [`
 
 **Walkthrough** and **Code tour** do the same for `/kompreni:walkthrough`. **Code tour** adds `code=all`. Both use your level, and your depth only if it's `standard` or `deep` (otherwise the skill sizes the walkthrough itself). They never pass a scope: a walkthrough covers the whole conversation. The two buttons appear only if the walkthrough skill is installed.
 
+**Checkpoint** fills in `/kompreni:checkpoint`, which marks the current point without explaining anything, so the count and the next explanation start from there. It shows only when files have changed since the last explanation or checkpoint, and only if the checkpoint skill is installed.
+
 ## The pickers
 
 The depth and level you pick are remembered across sessions. Each picker's **auto** option says what it does: depth is picked from the size of the change, and level is intermediate unless this conversation, your `CLAUDE.md` or Claude's memory says something about your experience (e.g. "I'm new to Python"). The explanation's first line says which level it used and where that came from.
@@ -45,11 +47,11 @@ The depth and level you pick are remembered across sessions. Each picker's **aut
 :::
 :::
 
-After the first explanation, the **Scope** picker offers *since last explanation* (the default) or *whole conversation*, which fills in `scope=all` and counts every file changed in the session. The choice lasts for the session only.
+After the first explanation, the **Scope** picker offers *since last explanation* (or *since checkpoint*; the default) or *whole conversation*, which fills in `scope=all` and counts every file changed in the session. The choice lasts for the session only.
 
 ## The count
 
-The count matches what the skill will explain: files edited since the last Kompreni explanation in this session, across however many turns. It resets when an explanation or a walkthrough actually runs, whether you used a button, typed the command, or asked Claude in words. History-mode runs (`branch=`, `since=`, `commit=`) don't reset it. Dismissing the row doesn't reset the count either.
+The count matches what the skill will explain: files edited since the last Kompreni explanation or checkpoint in this session, across however many turns. It resets when an explanation, a walkthrough or a checkpoint actually runs, whether you used a button, typed the command, or asked Claude in words. History-mode runs (`branch=`, `since=`, `commit=`) don't reset it. Dismissing the row doesn't reset the count either.
 
 ## When it shows
 

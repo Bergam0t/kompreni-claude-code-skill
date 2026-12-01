@@ -23,7 +23,7 @@ This is not a restatement of your completion summary. Explain relationships, dec
 | `since` | none | Explain the commits after this ref, up to HEAD |
 | `commit` | none | Explain this one commit |
 | `focus` | none | A path or topic. Explain only the changes relevant to it |
-| `scope` | `new` | Session mode only. `new`: only what changed since the last Kompreni explanation in this conversation (everything, if there wasn't one). `all`: everything this conversation changed, as one consolidated explanation |
+| `scope` | `new` | Session mode only. `new`: only what changed since the last Kompreni explanation or `/kompreni:checkpoint` in this conversation (everything, if there wasn't one). `all`: everything this conversation changed, as one consolidated explanation |
 
 Give at most one of `branch`, `since` and `commit`. If more than one is given, ask which was meant.
 
@@ -35,13 +35,13 @@ Git is the source of truth for **what** changed (it catches edits made through B
 
 **Take a snapshot first**: `python <skill>/scripts/snapshot.py --repo .` (`python3` if needed). It prints `tree=<sha> head=<sha>` and changes nothing in the working tree, index or branches. It lists any large untracked files it left out on stderr; mention those in the scope note.
 
-**Find the baseline.** Look back in this conversation for the most recent line `Kompreni snapshot: tree=<sha> head=<sha>` from an earlier session-mode explanation.
+**Find the baseline.** Look back in this conversation for the most recent line `Kompreni snapshot: tree=<sha> head=<sha>` from an earlier session-mode explanation, a walkthrough, or a `/kompreni:checkpoint` (which records a snapshot without explaining anything).
 
 - **`scope=new` and there is one**: explain only what changed since then.
   - Run `git diff --stat <old tree> <new tree>` and read diffs the same way (`git diff <old tree> <new tree> -- <path>`). This includes untracked files and shell-made changes.
   - Run `git log --oneline <old head>..HEAD` for commits made in between.
   - Before relying on the old snapshot, check it still exists (`git cat-file -e <old tree>`). If it doesn't, use this conversation's record of edits since that explanation, and say so.
-  - Open with one line saying this covers the changes since the previous explanation. Under "How the pieces fit together", say how the new changes interact with the ones explained earlier; don't re-explain those.
+  - Open with one line saying this covers the changes since the previous explanation, or since the checkpoint if the baseline came from one. Under "How the pieces fit together", say how the new changes interact with the ones explained earlier; don't re-explain those. Changes made before a checkpoint may never have been explained: mention them only where the new changes depend on them, and don't call them explained.
 - **Otherwise** (the first explanation in this conversation, or `scope=all`), cover everything the conversation changed, as below. With `scope=all` and earlier explanations, write one consolidated explanation, not a summary of the earlier ones.
 
 For the whole-conversation case, run in one Bash call: `git status --porcelain`, `git diff --stat HEAD`, and `git log --oneline -n 10`. Then:
@@ -50,7 +50,7 @@ For the whole-conversation case, run in one Bash call: `git status --porcelain`,
 - If this conversation committed, the baseline is the commit before the first one it made. Confirm with `git log`.
 - **Attribution check.** Compare git's file list with the files this conversation edited, created or ran commands against. Changes the session did not make (the user's own uncommitted work) go in a separate "Not from this session" note, and are never explained as your work. If you can't tell, say so.
 - **Large diffs**: read the stat first, then diffs one group at a time. Summarise lockfiles, generated code and pure formatting in a single line.
-- **No git repo**: no snapshot is possible. Fall back to what this conversation edited (since the last explanation, for `scope=new`), and state that coverage may be incomplete.
+- **No git repo**: no snapshot is possible. Fall back to what this conversation edited (for `scope=new`, since the last explanation or the last `Kompreni checkpoint: no snapshot` line, whichever is later), and state that coverage may be incomplete.
 - **Record the snapshot.** End every session-mode explanation with the line `Kompreni snapshot: tree=<sha> head=<sha>`, using the new snapshot, so that the next explanation can find it.
 - **Nothing changed**: say so and stop.
 - If the conversation was compacted, git stays authoritative. Say where intent is reconstructed.

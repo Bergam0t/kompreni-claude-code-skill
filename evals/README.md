@@ -1,6 +1,6 @@
 # Evals
 
-Manual scenarios for checking `/kompreni:explain`, `/kompreni:walkthrough` and `/kompreni:recall`. Each file in `scenarios/` describes a throwaway repo setup, the task to give Claude, and what a good explanation must show.
+Manual scenarios for checking `/kompreni:explain`, `/kompreni:walkthrough`, `/kompreni:recall` and `/kompreni:checkpoint`. Each file in `scenarios/` describes a throwaway repo setup, the task to give Claude, and what a good explanation must show.
 
 ## Running a scenario
 
@@ -11,7 +11,7 @@ Manual scenarios for checking `/kompreni:explain`, `/kompreni:walkthrough` and `
 
 Scenarios 09-13 test history mode. They need a repo with branches and commits set up first; the chat history doesn't matter, except in 13.
 
-Scenarios 22-29 and 31 test walkthroughs. Score them on rubric items 1-13 as well as 15-21, reading the written file rather than the chat reply. Scenario 30 tests the mod's walkthrough buttons. Scenarios 32-33 test the "Useful elsewhere" section (rubric item 21, which also applies to every other scenario). Scenarios 34-35 test `/kompreni:recall` (rubric items 22-23), and scenario 36 tests walkthroughs linking earlier ones (items 1-13, 15-18 and 24).
+Scenarios 22-29 and 31 test walkthroughs. Score them on rubric items 1-13 as well as 15-21, reading the written file rather than the chat reply. Scenario 30 tests the mod's walkthrough buttons. Scenarios 32-33 test the "Useful elsewhere" section (rubric item 21, which also applies to every other scenario). Scenarios 34-35 test `/kompreni:recall` (rubric items 22-23), and scenario 36 tests walkthroughs linking earlier ones (items 1-13, 15-18 and 24). Scenario 37 tests `/kompreni:checkpoint` (score the explanation after it on the usual items), and scenario 38 tests the mod's Checkpoint button.
 
 ## Rubric (pass / partial / fail each)
 

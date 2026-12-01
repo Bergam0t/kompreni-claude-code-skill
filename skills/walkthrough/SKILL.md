@@ -20,7 +20,7 @@ This skill shares its change collection, grouping, evidence rules, levels and ch
 | `level` | auto | As in explain: see `<explain>/references/levels.md` |
 | `branch`, `onto`, `since`, `commit` | none | History mode, as in explain. At most one of `branch`, `since` and `commit` |
 | `focus` | none | A path or topic. Cover only the changes relevant to it |
-| `scope` | `all` | Session mode only. `all`: everything this conversation changed. `new`: only what changed since the last Kompreni explanation or walkthrough in this conversation |
+| `scope` | `all` | Session mode only. `all`: everything this conversation changed. `new`: only what changed since the last Kompreni explanation, walkthrough or `/kompreni:checkpoint` in this conversation |
 | `code` | `key` | `key`: one to three key excerpts, as in `references/structure.md`. `all`: a **code tour** showing all the substantive changed code with a little context, explained line by line with Quarto code annotations. See `references/code-tour.md`. Implies `format=qmd` |
 | `format` | auto | `qmd` or `md`. Auto: `qmd` if `quarto --version` works or a `_quarto.yml` exists in the repo root or a parent folder, otherwise `md` |
 | `out` | `kompreni/walkthroughs` | The folder to write into, relative to the repo root |
@@ -34,7 +34,7 @@ This skill shares its change collection, grouping, evidence rules, levels and ch
 
 Read `<explain>/SKILL.md` and follow its step 2 (session mode) or, in history mode, `<explain>/references/history-mode.md` sections 1-4. That includes taking the snapshot in session mode. Differences:
 
-- The default scope is `all`. With `scope=new`, a previous walkthrough's `Kompreni snapshot:` line counts as a baseline like an explanation's.
+- The default scope is `all`. With `scope=new`, a previous walkthrough's or checkpoint's `Kompreni snapshot:` line counts as a baseline like an explanation's.
 - **Uncommitted changes** (session mode with a dirty tree, or `since=` with uncommitted work you are including): step 4 asks whether to commit them first. If they stay uncommitted, write the walkthrough anyway, but references then point at the working tree as it is now and will drift once the code changes. Record `dirty: true` (see `references/front-matter.md`) and put the drift note from `references/formats.md` at the top of the document.
 
 Then read for context and group by purpose, as in explain's steps 3 and 4.

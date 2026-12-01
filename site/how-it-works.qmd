@@ -26,7 +26,7 @@ Quoted code is copied verbatim with its location, or marked `illustrative`. A sm
 
 ## Snapshots
 
-To make "since the previous explanation" reliable, each explanation of this session's changes ends with a line like `Kompreni snapshot: tree=4f2a91c… head=51d0a3b…`. That's a git snapshot of your working tree, taken without changing your files, index, branches or stash. Its only side effect is unreferenced objects inside `.git`, which git cleans up in time. Untracked files over 5 MB are left out of it.
+To make "since the previous explanation" reliable, each explanation of this session's changes ends with a line like `Kompreni snapshot: tree=4f2a91c… head=51d0a3b…`. `/kompreni:checkpoint` writes the same line without explaining anything, to move the starting point on. That's a git snapshot of your working tree, taken without changing your files, index, branches or stash. Its only side effect is unreferenced objects inside `.git`, which git cleans up in time. Untracked files over 5 MB are left out of it.
 
 ## Before/After marks
 

@@ -15,6 +15,8 @@ The depth (`brief`, `standard` or `deep`) is matched to the size of the change u
 
 **Several explanations in one conversation.** Each explanation covers only what changed since the previous one, and says how the new changes interact with the earlier ones. Use `scope=all` for one consolidated explanation of everything the conversation changed, e.g. before committing.
 
+**Skipping what you've already seen.** `/kompreni:checkpoint` marks the current point without explaining anything, so the next explanation covers only what changes after it. Use it when you've already reviewed the changes so far, or don't need them explained. It changes no files: like an explanation, it only records a snapshot line in the conversation. `scope=all` still covers the whole conversation, checkpoint or not.
+
 **Lessons that travel.** When a change teaches something beyond itself, a "Useful elsewhere" section says so: a library gotcha the change ran into, a design pattern worth reusing, or a debugging or testing technique that worked. Each item points to where it shows up in this change and is labelled with its evidence (see [How it works](how-it-works.qmd)). It's left out when there's nothing real to say, which is often.
 
 ## Matching your experience
@@ -128,7 +130,7 @@ Every option is a `key=value` pair after the command, and all are optional. A �
 |---|---|:-:|:-:|---|
 | `depth` | auto, `brief`, `standard`, `deep` | ✓ | ✓ `standard` or `deep` only | Depth picker, remembered across sessions. Walkthrough buttons pass it only if it's `standard` or `deep` |
 | `level` | auto, `new-to-programming` (`beginner`), `new-to-language`, `intermediate`, `advanced`, or free text in quotes | ✓ | ✓ | Level picker, remembered across sessions. Set free text with `/kompreni-offer level="..."` and it joins the picker |
-| `scope` | Explain: `new`, `all`. Walkthrough: `all`, `new` | ✓ | ✓ | Scope picker (or a **Whole conversation** button on the one-line row), shown after the first explanation, for the session only. Used by Explain; walkthrough buttons never pass it |
+| `scope` | Explain: `new`, `all`. Walkthrough: `all`, `new` | ✓ | ✓ | Scope picker (or a **Whole conversation** button on the one-line row), shown after the first explanation or checkpoint, for the session only. Used by Explain; walkthrough buttons never pass it. `new` starts from the last explanation, walkthrough or `/kompreni:checkpoint` (the **Checkpoint** button) |
 | `focus` | a path or topic | ✓ | ✓ | No |
 | `branch` (with `onto`), `since`, `commit` | a branch, ref or commit; at most one of the three | ✓ | ✓ | No: the mod is for this session's changes |
 | `code` | `key`, `all` | | ✓ | The **Code tour** button fills in `code=all` |
