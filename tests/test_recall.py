@@ -222,6 +222,68 @@ class RepoTest(unittest.TestCase):
         self.assertIn("written against uncommitted changes", out)
         self.assertIn("tip not in HEAD's history", out)
 
+    def blobs_for(self, ref, *files):
+        out = {f: git(self.repo, "rev-parse", f"{ref}:{f}") for f in files}
+        return "  blobs: {" + ", ".join(f"{k}: {v}" for k, v in out.items()) + "}"+"\n"
+
+    def dirty_record(self, files, blobs_line, tip=None):
+        text = walkthrough("Dirty", "2026-02-01", self.base, tip or self.tip, files, extra=blobs_line)
+        self.write("kompreni/walkthroughs/d.qmd", text.replace("dirty: false", "dirty: true"))
+
+    def test_dirty_landed_then_changed(self):
+        (self.repo / "src" / "a.py").write_text("a = 3\n")
+        want = "  blobs: {src/a.py: " + git(self.repo, "hash-object", "src/a.py") + "}"+"\n"
+        self.dirty_record(["src/a.py"], want)
+        f = self.entries()["entries"][0]["freshness"]
+        self.assertEqual(f["status"], "dirty")
+        self.assertEqual(f["pending"], ["src/a.py"])
+        self.assertEqual(f["diverged"], [])
+        self.commit("land a")
+        landed = git(self.repo, "rev-parse", "HEAD")
+        f = self.entries()["entries"][0]["freshness"]
+        self.assertEqual((f["status"], f["landed"], f["commits_since"]), ("current", landed, 0))
+        self.assertIn("seal", f["note"])
+        (self.repo / "src" / "a.py").write_text("a = 4\n")
+        self.commit("later")
+        f = self.entries()["entries"][0]["freshness"]
+        self.assertEqual((f["status"], f["landed"], f["commits_since"]), ("changed", landed, 1))
+
+    def test_dirty_diverged_and_no_blobs(self):
+        (self.repo / "src" / "a.py").write_text("a = 3\n")
+        want = "  blobs: {src/a.py: " + git(self.repo, "hash-object", "src/a.py") + "}"+"\n"
+        self.dirty_record(["src/a.py"], want)
+        (self.repo / "src" / "a.py").write_text("a = 9\n")
+        self.commit("different")
+        f = self.entries()["entries"][0]["freshness"]
+        self.assertEqual((f["status"], f["diverged"], f["pending"]), ("dirty", ["src/a.py"], []))
+        self.assertNotIn("landed", f)
+        self.dirty_record(["src/a.py"], "")
+        f = self.entries()["entries"][0]["freshness"]
+        self.assertEqual(f["status"], "dirty")
+        self.assertNotIn("diverged", f)
+
+    def test_squash_merged_branch_is_landed(self):
+        git(self.repo, "checkout", "-qb", "feature")
+        (self.repo / "src" / "b.py").write_text("b = 2\n")
+        self.commit("feature work")
+        feature_tip = git(self.repo, "rev-parse", "HEAD")
+        blobs = self.blobs_for("HEAD", "src/b.py")
+        self.write("kompreni/walkthroughs/f.qmd", walkthrough("Feature", "2026-02-02", self.tip, feature_tip,
+                                                                ["src/b.py"], extra=blobs))
+        git(self.repo, "checkout", "-q", "main")
+        git(self.repo, "merge", "--squash", "feature")
+        git(self.repo, "commit", "-qm", "squashed")
+        squashed = git(self.repo, "rev-parse", "HEAD")
+        f = self.entries()["entries"][0]["freshness"]
+        self.assertEqual((f["status"], f["landed"]), ("current", squashed))
+        self.assertIn("squash", f["note"])
+
+    def test_blobs_must_be_a_map(self):
+        with self.assertRaises(recall.ParseError):
+            front("kompreni:\n  kind: walkthrough\n  blobs: [a, b]\n")
+        k = front("kompreni:\n  kind: walkthrough\n  blobs: {src/a.py: abc, old.py: deleted}\n")["kompreni"]
+        self.assertEqual(k["blobs"], {"src/a.py": "abc", "old.py": "deleted"})
+
     def test_same_range_different_focus_not_grouped(self):
         self.write("w/one.md", walkthrough("One", "2026-01-01", self.base, self.tip, ["src/a.py"], "  focus: x\n"))
         self.write("w/two.md", walkthrough("Two", "2026-01-01", self.base, self.tip, ["src/a.py"], "  focus: y\n"))

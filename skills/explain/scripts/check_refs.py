@@ -25,6 +25,7 @@ Reads the draft from stdin (or --file) and checks it against the repository:
 * A YAML front matter block at the top of the draft is skipped, except that a
   ``kompreni:`` block must be readable by ``recall.py`` and each path in
   ``kompreni.related`` must exist (warnings).
+* A snippet location ending ``@HEAD`` (or ``@HEAD~n``) is a warning when the draft is read with --file (a document that is kept, such as a walkthrough): HEAD moves, the SHA doesn't.
 * Quarto code annotations (.qmd only): every ``# <n>`` marker in a block needs
   item ``n`` in the numbered list straight after it, every item needs a
   marker, and an item can't have a second paragraph (Quarto drops it). These
@@ -551,6 +552,9 @@ def main():
         a, b = int(loc["a"]), int(loc["b"] or loc["a"])
         if ".numberLines" in info and attrs.get("startFrom", "1") != loc["a"]:
             errors.append(f"{where}: .numberLines needs startFrom=\"{loc['a']}\" so the numbers match the file")
+        if args.file and loc["ref"] and re.fullmatch(r"HEAD(~\d+|\^)*", loc["ref"]):
+            warnings.append(f"{where}: `@{loc['ref']}` moves with every commit, so this snippet stops matching "
+                            "once the code is committed; use the commit's SHA instead")
         marks = {}  # line -> kind
         for kind in MARK_KINDS:
             if kind not in attrs:

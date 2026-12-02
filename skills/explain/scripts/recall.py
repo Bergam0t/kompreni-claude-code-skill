@@ -296,6 +296,12 @@ def parse_front_matter(lines):
             k[field] = []
         if field in k and not isinstance(k[field], list):
             raise ParseError(f"kompreni.{field} should be a list")
+    if "blobs" in k:
+        if k["blobs"] in ("", None):
+            k["blobs"] = {}
+        if not isinstance(k["blobs"], dict):
+            raise ParseError("kompreni.blobs should be a map of path: blob sha (or deleted)")
+        k["blobs"] = {clean_path(str(p)): str(v) for p, v in k["blobs"].items()}
     if "dirty" in k:
         k["dirty"] = str(k["dirty"]).lower() == "true"
     for lesson in k.get("lessons", []):
@@ -431,6 +437,40 @@ def group(records):
 
 # --- Freshness ---------------------------------------------------------------------------
 
+LANDING_CAP = 500
+
+
+def find_landing(repo, tip, blobs):
+    """Find the first commit after `tip`, on the way to HEAD, in which every file in `blobs` has
+    exactly the recorded contents (`deleted` = absent). Returns (sha or None, pending, diverged):
+    `pending` files no commit since the tip has touched, `diverged` files committed with different
+    contents. Reachability from HEAD but not from the tip makes squash and rebase merges work too."""
+    paths = list(blobs)
+    if not paths:
+        return None, [], []
+    code, out = git(repo, "rev-list", "--reverse", f"--max-count={LANDING_CAP}", f"{tip}..HEAD", "--", *paths)
+    commits = out.split() if code == 0 else []
+    last = {}
+    for c in commits:
+        code, tree = git(repo, "ls-tree", c, "--", *paths)
+        if code != 0:
+            continue
+        have = {}
+        for line in tree.splitlines():
+            meta, _, name = line.partition("	")
+            have[clean_path(name.strip('"'))] = meta.split()[2]
+        last = {p: have.get(p, "deleted") for p in paths}
+        if last == blobs:
+            return c, [], []
+    touched = set()
+    for c in commits:
+        code, names = git(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", "-m", "--root", c, "--", *paths)
+        touched.update(clean_path(n) for n in names.splitlines())
+    pending = [p for p in paths if p not in touched]
+    diverged = [p for p in paths if p in touched and last.get(p) != blobs[p]]
+    return None, pending, diverged
+
+
 def freshness(repo, entry, in_git, matched, head_ok):
     f = {"status": "unknown", "commits_since": None, "files": {}}
     tip = str(entry.get("tip") or "")
@@ -441,10 +481,24 @@ def freshness(repo, entry, in_git, matched, head_ok):
         f["status"] = "foreign"
         f["note"] = "its tip isn't in this repository (written for another repository, or the commits are gone)"
         return f
-    if git(repo, "merge-base", "--is-ancestor", tip, "HEAD")[0] != 0:
+    in_history = git(repo, "merge-base", "--is-ancestor", tip, "HEAD")[0] == 0
+    if not in_history:
         f["status"] = "unmerged"
         f["note"] = ("its tip isn't in the history of HEAD (an unmerged branch, or merged by squash or rebase); "
                      "the code it describes may not be what HEAD has")
+    blobs = entry.get("blobs")
+    if blobs and (entry.get("dirty") or not in_history):
+        landed, pending, diverged = find_landing(repo, tip, blobs)
+        if landed:
+            f["landed"] = landed
+            if entry.get("dirty"):
+                f["note"] = (f"written before commit; its code landed unchanged in {short(landed)} "
+                             "(`/kompreni:seal` updates it)")
+            else:
+                f["note"] = f"its code landed unchanged in {short(landed)} via squash or rebase"
+            tip = landed
+        else:
+            f["pending"], f["diverged"] = pending, diverged
     files = entry.get("files", [])
     if files:
         code, out = git(repo, "rev-list", "--count", f"{tip}..HEAD", "--", *files)
@@ -468,8 +522,8 @@ def freshness(repo, entry, in_git, matched, head_ok):
             f["files"][path] = info
         elif matched:
             f["files"][path] = info
-    if f["status"] == "unknown":
-        if entry.get("dirty"):
+    if f["status"] == "unknown" or (f.get("landed") and f["status"] == "unmerged"):
+        if entry.get("dirty") and not f.get("landed"):
             f["status"] = "dirty"
             f["note"] = ("written against uncommitted changes; later commits that touched its files "
                          "may include those changes")
@@ -493,10 +547,17 @@ def describe(f):
         return f"freshness unknown ({f.get('note', '')})"
     n = f["commits_since"]
     parts = []
-    if f["status"] == "unmerged":
+    if f.get("landed"):
+        parts.append(f"its code landed in {short(f['landed'])}" + (" (written before commit)"
+                     if "written before commit" in f.get("note", "") else " via squash or rebase"))
+    elif f["status"] == "unmerged":
         parts.append("tip not in HEAD's history")
     if f["status"] == "dirty":
         parts.append("written against uncommitted changes")
+    if f.get("diverged"):
+        parts.append("committed with different contents: " + ", ".join(f["diverged"]))
+    if f.get("pending"):
+        parts.append("not yet committed: " + ", ".join(f["pending"]))
     if n is not None:
         parts.append("no later commits touched its files" if n == 0
                      else f"{n} later commit{'s' if n != 1 else ''} touched its files")

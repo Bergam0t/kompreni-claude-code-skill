@@ -66,6 +66,7 @@ kompreni:
   dirty: true
   commits: []
   files: [src/upload.py, src/config.py, tests/test_upload.py]
+  blobs: {src/upload.py: 3b18e51c0f4d2a97b6e8d1f05a7c3e92b4d60a18, src/config.py: 9d2f7a41e6c8b30517f4a2d9e0b6c8a1f3e57d24, tests/test_upload.py: deleted}
   level: intermediate
   depth: deep
   code: key
@@ -93,12 +94,13 @@ The same, without the `format:` key.
 | `kompreni.summary` | yes | One sentence: what changed and why, in behaviour terms. Written for someone scanning a list of walkthroughs |
 | `kompreni.source` | yes | `session`, `branch`, `commit` or `since` |
 | `kompreni.base` | yes | Full SHA the changes are measured from: the merge-base, `<commit>^`, the `since` ref resolved, or in session mode the commit before the session's first commit (or, if it made none, `HEAD` as it was before any commit made in step 4 of SKILL.md) |
-| `kompreni.tip` | yes | Full SHA of the end of the range. In session mode, `HEAD` at the time of writing |
-| `kompreni.dirty` | yes | `true` if the walkthrough covers uncommitted changes, so references point at the working tree. Otherwise `false` |
+| `kompreni.tip` | yes | Full SHA of the end of the range. In session mode, `HEAD` at the time of writing. `/kompreni:seal` replaces it with the commit the code landed in |
+| `kompreni.dirty` | yes | `true` if the walkthrough covers uncommitted changes, so references point at the working tree. Otherwise `false`. `/kompreni:seal` sets it to `false` once the code is committed |
 | `kompreni.branch` | if any | The branch name in `branch=` mode, or the current branch in session mode |
 | `kompreni.pr` | if found | The PR number |
 | `kompreni.commits` | yes | Full SHAs in the range, oldest first, excluding merges. `[]` if none |
 | `kompreni.files` | yes | Repo-relative paths of the files whose changes are explained, in a flow list. Leave out lockfiles and generated files |
+| `kompreni.blobs` | yes | A flow map from every path in `files` to the git blob SHA (a hash of its contents) of the code the walkthrough describes, or `deleted` for a file the change removed. Always from `python <explain>/scripts/seal.py fingerprint` (SKILL.md step 2), never from memory. `recall.py` and `/kompreni:seal` use it to find the commit where this exact code landed, even after a squash or rebase. Walkthroughs written before it existed lack it |
 | `kompreni.level` | yes | The level used: a preset name, or the free text |
 | `kompreni.depth` | yes | `standard` or `deep` |
 | `kompreni.code` | yes | `key` (key excerpts) or `all` (a code tour; see `code-tour.md`, which also switches `code-annotations` to `below`) |

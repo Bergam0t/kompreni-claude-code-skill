@@ -15,7 +15,7 @@ Every code block is exactly one of these. `check_refs.py` enforces it.
 | Diagram | ```` ```{mermaid} ```` | ```` ```mermaid ```` |
 
 - **Verbatim** means contiguous lines copied exactly: no edits, no `...`, no added comments. Only removing a common indent and adding annotation markers (`qmd`) are allowed. At most about 15 lines, or what `levels.md` sets.
-- **"Before" code** uses `@<base>`: the base SHA in history mode, `HEAD` for uncommitted session changes, or the commit before the session's first commit.
+- **"Before" code** uses `@<base>`: the base SHA in history mode, or in session mode the commit before the session's first commit (or, if it made none, `HEAD` as it is now, written as its SHA). Never write `@HEAD`: HEAD moves with every commit, so the snippet stops matching. The checker warns about it.
 - **In `qmd`, never write ```` ```{python} ````** (no dot): Quarto would execute it. Always use the dotted class form.
 - In `qmd`, give every illustrative block a visible `filename="..."` caption saying what it is: `Simplified from <path>`, `Example usage`, `Example output`, `Shell`.
 - When in doubt, mark it illustrative.
@@ -23,7 +23,7 @@ Every code block is exactly one of these. `check_refs.py` enforces it.
 ## References and links
 
 - In prose, write references as inline code: `` `src/api.py:42` `` or `` `src/api.py:40-46` ``. They are checked by `check_refs.py`, and they stay meaningful wherever the document is moved.
-- **Permalinks**: add a link only when all three hold: the tip is a commit (not `dirty`), `git remote get-url origin` is a GitHub URL, and the commit is on the remote (`git branch -r --contains <tip>` prints something). Then link with the full SHA: `[src/api.py:40-46](https://github.com/<owner>/<repo>/blob/<full sha>/src/api.py#L40-L46)`. The checker verifies the path and lines at that SHA.
+- **Permalinks**: add a link only when all three hold (otherwise `/kompreni:seal` adds them later, once the code is committed and the commit pushed; its form is [`path:a-b`](url), keeping the inline code): the tip is a commit (not `dirty`), `git remote get-url origin` is a GitHub URL, and the commit is on the remote (`git branch -r --contains <tip>` prints something). Then link with the full SHA: `[src/api.py:40-46](https://github.com/<owner>/<repo>/blob/<full sha>/src/api.py#L40-L46)`. The checker verifies the path and lines at that SHA.
 - **No relative links** to source files (`../../src/api.py`). They break when the document is moved or rendered elsewhere.
 - Name commits by short SHA in prose. A PR is `#<n>`, linked if you have its URL.
 
@@ -43,9 +43,9 @@ In `md`, never put a code block inside a `> [!NOTE]` alert; put it after the ale
 Put this at the top of the Overview, inside the At a glance callout or straight after it:
 
 - `qmd`: `::: {.callout-warning title="References point at uncommitted code"}`
-- `md`: `> [!WARNING]`
+- `md`: `> [!WARNING]` then a bold title line `> **References point at uncommitted code**`, so `/kompreni:seal` can find and remove it
 
-Text: "This walkthrough was written on <date> before the changes were committed. Line references point at the working tree as it was then (on top of commit `<head short sha>`) and may have drifted."
+Anything about the code being uncommitted lives only in this note, so sealing leaves no stale wording elsewhere. Text: "This walkthrough was written on <date> before the changes were committed. Line references point at the working tree as it was then (on top of commit `<head short sha>`) and may have drifted."
 
 ## Before and after
 

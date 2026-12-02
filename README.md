@@ -48,6 +48,7 @@ After Claude has changed some code:
 /kompreni:walkthrough             # write them up as a document to keep
 /kompreni:walkthrough code=all    # a code tour: every changed line, annotated
 /kompreni:recall file=src/app.py  # what earlier walkthroughs say about a file
+/kompreni:seal                    # after committing: point walkthroughs at the commit, add GitHub links
 /kompreni:checkpoint              # skip what's changed so far: the next explanation starts here
 ```
 

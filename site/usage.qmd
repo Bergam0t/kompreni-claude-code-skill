@@ -62,7 +62,7 @@ For a substantial change, `/kompreni:walkthrough` writes a guided walkthrough to
 
 It writes the walkthrough to `kompreni/walkthroughs/<date>-<slug>.qmd` (or `.md`), meant to be committed; `out=` changes the folder.
 
-If the changes aren't committed yet, it first asks whether to commit them, saying what it would commit and with what message. Only the session's own changes are committed, and nothing is pushed. A walkthrough tied to a commit keeps references that can always be checked and, on GitHub, permalinks. If you say no, the walkthrough notes that its line references point at the working tree as it was, and may drift.
+If the changes aren't committed yet, it writes the walkthrough anyway, so you can read it before deciding whether you're happy with the change. It notes at the top that its line references point at the working tree as it was, and may drift, and ends its reply with one line offering to commit the session's own changes (only those; nothing is pushed) and seal the walkthrough. Say yes, or commit yourself and run `/kompreni:seal`.
 
 ### Format and rendering
 
@@ -92,6 +92,17 @@ It's **proportionate**: for a small change it suggests `/kompreni:explain` inste
 - A code tour is always `.qmd`, rendered to HTML only if Quarto is installed. With `format=md`, it asks which you want.
 
 The walkthrough shares `level=`, `focus=` and history mode with `/kompreni:explain`. It covers the whole conversation by default (`scope=all`).
+
+### Sealing a walkthrough to its commit {#sealing}
+
+The flow for uncommitted changes is: write, review, commit, seal. Once the code is committed:
+
+```text
+/kompreni:seal                       # every walkthrough whose code has now been committed
+/kompreni:seal kompreni/walkthroughs/2026-12-01-retry-uploads.qmd
+```
+
+Seal finds the commit by content, using the fingerprint in the walkthrough's front matter, so it works after a squash or rebase. It sets `dirty: false` and the real `tip`, removes the drift note, and re-checks every reference at that commit before replacing the file. If a file was committed with different contents, because you edited it after reading the walkthrough, seal refuses and names it. After you push, run it again to turn the references into GitHub permalinks. It never commits anything.
 
 ## Finding earlier walkthroughs
 

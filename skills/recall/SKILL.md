@@ -53,8 +53,9 @@ A walkthrough describes the code as it was at its `tip`. The script's `freshness
 |---|---|---|
 | `current` | No later commits touched its files | Probably still describes the code. Still check any specific claim you rely on |
 | `changed` | Later commits touched its files (`commits_since`, per file with `file=`), or files were deleted or renamed (`exists: false`, `renamed_to`) | History, not the current state. Before relying on a claim about how the code works now, look at what changed since: `git log --oneline <tip>..HEAD -- <file>` |
-| `dirty` | Written against uncommitted changes | As `changed`, and its code excerpts may never have been committed |
-| `unmerged` | Its tip isn't in the history of HEAD: an unmerged branch, or merged by squash or rebase | The code it describes may not be what HEAD has. Check before relying on it |
+| `landed` (a `landed` field beside `current` or `changed`) | Written before commit, or on a branch merged by squash or rebase, but the script found the commit where its code landed unchanged (`landed`, matched by the file hashes in `kompreni.blobs`) | Use it like `current` or `changed`, counted from that commit. For a walkthrough written before commit, suggest `/kompreni:seal`, which updates it |
+| `dirty` | Written against uncommitted changes, and its code hasn't been found in a commit | As `changed`, and its code excerpts may never have been committed. `pending` lists files no commit has touched yet; `diverged` lists files committed with different contents, so the code changed after it was written |
+| `unmerged` | Its tip isn't in the history of HEAD: an unmerged branch, or merged by squash or rebase, and its code hasn't been found at HEAD | The code it describes may not be what HEAD has. Check before relying on it |
 | `foreign` | Its tip isn't in this repository at all | Its claims about code don't apply here. Its lessons about libraries and techniques may |
 | `unknown` | Not a git repository, or no commits yet | Say freshness couldn't be checked |
 

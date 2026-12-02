@@ -60,6 +60,7 @@ All three examples cover the same real change, so you can [compare them side by 
 /kompreni:walkthrough             # write them up as a document to keep
 /kompreni:walkthrough code=all    # a code tour: every changed line, annotated
 /kompreni:recall file=src/app.py  # what earlier walkthroughs say about a file
+/kompreni:seal                    # after committing: point walkthroughs at the commit
 ```
 
 Or just ask: "explain what you changed" gives you an explanation, and "write a walkthrough of this" gives you the document. Neither runs on its own after a task.

@@ -1,5 +1,11 @@
 # 0.1.0
 
+- Add `/kompreni:seal`, which points a walkthrough written before its code was committed at the commit it landed in
+    - Every walkthrough records `kompreni.blobs`, a fingerprint (git blob hash) of each file it covers; `skills/explain/scripts/seal.py` prints it and does the sealing
+    - Seal sets `dirty: false` and the real `tip`, removes the drift note, rewrites `@HEAD` in before-snippets to the base, and replaces the file only if the reference check passes at that commit. It refuses, naming the files, when some are not committed yet or were committed with different contents
+    - `/kompreni:recall` finds where a walkthrough's code landed even after a squash or rebase, and reports `landed`, `pending` and `diverged` files
+    - After you push, running it again turns inline references into GitHub permalinks
+    - `check_refs.py` warns about `@HEAD` in a snippet location, since HEAD moves
 - Add `/kompreni:checkpoint`, which starts the next explanation from the current point without explaining anything
     - Records a `Kompreni snapshot:` line, like an explanation, and changes no files; only you can run it, never Claude by itself
     - `/kompreni:explain` (and `/kompreni:walkthrough scope=new`) cover only the changes after the latest explanation, walkthrough or checkpoint, and say when they start from a checkpoint; `scope=all` still covers the whole conversation
@@ -39,7 +45,7 @@
     - Teaches rather than reports: the problem first, one running example traced before and after, annotated excerpts, before/after tabs, a diagram only when the flow changed, and questions with hidden, checked answers (`quiz=off` to omit)
     - `.qmd` when Quarto is installed, otherwise `.md`; `format=` overrides. A `.qmd` is rendered to one self-contained HTML file (gitignored), except inside an existing Quarto project
     - Shares session and history mode, `level=` and `focus=` with explain; covers the whole conversation by default; asks before writing one for a small change
-    - Asks before writing up uncommitted changes whether to commit them first, briefly saying why and what it would commit (only the session's own changes, never pushed). If not, the walkthrough carries a visible drift note; committed, pushed tips get GitHub permalinks
+    - Writes up uncommitted changes straight away, with a visible drift note, and ends its reply with one line offering to commit the session's own changes (never pushed, hooks run) and seal the walkthrough; committed, pushed tips get GitHub permalinks
     - YAML front matter (`kompreni:` with range, commits, files, level, tests) as the starting point for searchable change history
     - Deep explanations now end by offering the matching walkthrough command
 - Add `/kompreni:recall`, which finds earlier walkthroughs and the lessons they recorded, by file, folder, topic or text

@@ -37,7 +37,7 @@ Tracks [HANDOVER-original.md](HANDOVER-original.md): what has and hasn't been ac
     - `check_refs.py`: annotation integrity, `startFrom`, and `--coverage BASE[..TIP]`
     - Dogfood: `kompreni/walkthroughs/2026-11-25-explain-only-new-changes-code-tour.qmd`. 36 annotated blocks; every annotation's highlighted lines were verified against the HTML
 - [x] §9 Phase 4 "allow the user to request a Quarto walkthrough": Walkthrough and Code tour buttons in `kompreni-offer` (mod 0.1.3). A session-mode walkthrough resets the count. Tests pass (`claude plugin test`); **not tried live**, and not type-checked (no `tsc` here, and the API types are only written when Claude Code loads the mod)
-- [x] Uncommitted changes: before writing, the walkthrough asks whether to commit first, with a one-line reason and the files and message it would use. It commits only the session's own changes, never pushes or skips hooks; a "no" gives the existing `dirty: true` walkthrough. Scenarios 26 (no) and 31 (yes), rubric item 20
+- [x] Uncommitted changes: the walkthrough is written first (`dirty: true`, drift note, `kompreni.blobs` fingerprints) and the reply ends with one line offering to commit; on yes it commits only the session's own changes (never pushes or skips hooks) and seals. Scenarios 26, 31, 39, 40, rubric items 20 and 25. See "Seal" below
 - [x] "Useful elsewhere" section in explanations, walkthroughs and code tours (`skills/explain/references/useful-elsewhere.md`): transferable gotchas, patterns and techniques, each grounded in the change, with an item limit and omitted when nothing qualifies. New *(observed)* evidence label. Walkthroughs list the items as `kompreni.lessons` in the front matter. Scenarios 32-33, rubric item 21; not yet run. The two dogfood walkthroughs predate it
 - [x] Light/dark mode for rendered `.qmd` walkthroughs and code tours (`references/front-matter.md`): `theme: {light: flatly, dark: darkly}` plus `respect-user-color-scheme: true`, and a small inline `<style>` for mermaid. Left out inside an existing Quarto project. Scenarios 23, 27 and 28 updated; both dogfood walkthroughs re-rendered
     - Quarto 1.11 findings, by rendering and headless Edge screenshots in both schemes:
@@ -105,10 +105,19 @@ Tracks [HANDOVER-original.md](HANDOVER-original.md): what has and hasn't been ac
 - [ ] Check that agents actually run `check_refs.py` via the stdin heredoc in real sessions (long drafts, Windows quoting)
 - [ ] `check_refs.py` can't verify claims about behaviour, only that quoted code and references exist
 
+## Seal (write first, seal later)
+
+- `skills/explain/scripts/seal.py` (`fingerprint`, `seal`), `skills/seal/SKILL.md`, `recall.find_landing`, the `@HEAD` warning in `check_refs.py`, `kompreni.blobs` (optional, schema stays 1). Plan: `C:\Users\Sammi\.claude\plans\i-m-struggling-a-bit-abundant-prism-of-3e565a84-4ee5-4831-8ac6-79534ae894fa.md`
+- **Verified**: unit tests (`tests/test_seal.py`, new cases in `test_recall.py` and `test_check_refs.py`): fingerprints, CRLF with `autocrlf`, sealing a qmd and an md, pending/diverged/`--commit` refusals, landing across commits, squash merge, permalinks with a fake GitHub origin, idempotence, `--dry-run`
+- **Not verified**: scenarios 26, 31, 39, 40 not run by a fresh agent; permalinks against a real remote
+- Known limits: the landing search stops at 500 commits; a walkthrough without `blobs` needs `--commit`; seal never commits
+
 ## Deferred
 
 - [ ] §4 Layer 3 persistent knowledge, §9 Phases 3 and 5: first step done (see "Layer 3" above). Still open: Phase 5's duplicated or contradictory knowledge beyond `related` links, hand-written records (decisions without a walkthrough), and whether explain should consult recall
-- [ ] Walkthroughs: re-pin a `dirty: true` walkthrough to a SHA after commit; interactive exercises beyond collapsed Q&A
+- [x] Walkthroughs: re-pin a `dirty: true` walkthrough to a SHA after commit (`/kompreni:seal`)
+- [ ] Walkthroughs: interactive exercises beyond collapsed Q&A
+- [ ] Seal: a **Seal** button in the `kompreni-offer` mod; a git hook that seals automatically after a commit
 - [x] §5 / §9 Phase 4 first mod: `mods/kompreni-offer` (an Explain row above the prompt, shown always by default or only after turns with edits via `show=changes`; fills the command). Validated, type-checked and unit-tested; seen working in VS Code (2026-11-26 screenshots, now in `docs/images/` and the README)
 - [ ] Mods: richer UI (a pane listing changed files, per-file explain), capture of Bash-made changes (e.g. a git snapshot per turn), access to earlier explanations
 - [ ] §5 Other agent integrations

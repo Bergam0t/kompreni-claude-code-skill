@@ -64,6 +64,19 @@ class CheckRefsTest(unittest.TestCase):
     def test_before_snippet_at_head(self):
         code, out = self.run_check("```python src/a.py:1-2@HEAD\ndef f(x):\n    return x + 1\n```\n")
         self.assertEqual(code, 0, out)
+        self.assertNotIn("moves with every commit", out)  # a stdin draft is a chat explanation
+        path = self.repo / "draft.md"
+        path.write_text("```python src/a.py:1-2@HEAD\ndef f(x):\n    return x + 1\n```\n")
+        code, out = self.run_check("", "--file", str(path))
+        self.assertIn("moves with every commit", out)
+
+    def test_before_snippet_at_a_sha_has_no_head_warning(self):
+        sha = subprocess.run(["git", "-C", str(self.repo), "rev-parse", "HEAD"], capture_output=True,
+                             text=True).stdout.strip()
+        draft = f"```python src/a.py:1-2@{sha[:7]}\ndef f(x):\n    return x + 1\n```\n"
+        code, out = self.run_check(draft)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("moves with every commit", out)
 
     def test_link_text_not_treated_as_reference(self):
         code, out = self.run_check("Changed [a.py:2](src/a.py#L2).\n")
