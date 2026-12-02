@@ -1,0 +1,55 @@
+---
+title: "Advanced: finding earlier walkthroughs"
+subtitle: "For repositories that keep walkthroughs."
+---
+
+[Explain, walkthrough and code tour](usage.qmd) are all you need to start. `/kompreni:recall` matters once you commit walkthroughs and keep them for a while: it finds earlier walkthroughs, and the lessons they recorded, when you come back to the same code.
+
+## Finding earlier walkthroughs {#finding-earlier-walkthroughs}
+
+`/kompreni:recall` finds the walkthroughs that already covered some files or a topic, and the lessons they recorded, and says how much the code has changed since each was written. It is read-only: it writes nothing and edits no walkthrough.
+
+```text
+/kompreni:recall file=src/upload.py       # what do earlier walkthroughs say about this file?
+/kompreni:recall file=src/                # ...or anything in this folder
+/kompreni:recall topic=pandas lessons     # gotchas, patterns and techniques recorded about pandas
+/kompreni:recall text="retry"             # search titles, summaries and lessons
+```
+
+| Option | Values |
+|---|---|
+| `file` | A file or folder; repeat it for several |
+| `topic` | Text in a lesson's topic, such as `pandas` |
+| `kind` | `gotcha`, `pattern` or `technique` |
+| `text` | Text in a title, summary, focus or lesson |
+| `lessons` | List only the lessons |
+
+With no options, it uses the files you're about to change, or lists every walkthrough. Results come newest first, at most five; if there are more, it says how many and suggests a narrower `file=` or `topic=`. Walkthroughs of the same commits and focus, such as a walkthrough and a code tour of one change, show as one result.
+
+### Freshness
+
+A walkthrough describes the code as it was when it was written. Each result says how far that still holds:
+
+| Status | Meaning |
+|---|---|
+| `current` | No later commits have touched its files |
+| `changed` | Later commits touched its files, or files have been deleted or renamed. Treat it as history, and look at what changed since before relying on a claim about how the code works now |
+| `landed` | Written before the commit, or on a branch merged by squash or rebase, but its code was found unchanged in a commit. Counted from that commit. For a walkthrough written before the commit, [`/kompreni:seal`](usage.qmd#sealing) updates it |
+| `dirty` | Written against uncommitted changes, and its code hasn't been found in a commit. Its excerpts may never have been committed |
+| `unmerged` | Its commit isn't in your branch's history, for example an unmerged branch |
+| `foreign` | Its commit isn't in this repository at all. Its claims about code don't apply here, though its lessons about libraries and techniques may |
+| `unknown` | Not a git repository, or no commits yet. Freshness couldn't be checked |
+
+Claude treats a walkthrough as a claim about the code as it was then, labels anything it takes from one *(walkthrough `path`)*, and checks it against the current code before relying on it. A lesson's topic may name a version, such as "pandas 1.4"; that version is passed on, and the lesson isn't assumed to hold for others. When walkthroughs disagree, a `current` newer one wins, and Claude says they disagree. There is no index to keep up to date: the walkthroughs' front matter is read afresh each time.
+
+### Having Claude check first
+
+Claude can also use recall on its own, before changing files that have walkthroughs. To make that more dependable, add a line to your project's `CLAUDE.md`:
+
+```markdown
+- Before changing files under src/, run /kompreni:recall with those files, and apply any gotchas it finds.
+```
+
+New walkthroughs link to earlier ones that covered the same files (`kompreni.related` in the front matter), and say so when the change makes something an earlier walkthrough said untrue.
+
+For how fingerprints and freshness checks work, see [How it works](how-it-works.qmd#recall-and-freshness).

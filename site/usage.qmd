@@ -62,7 +62,7 @@ For a substantial change, `/kompreni:walkthrough` writes a guided walkthrough to
 
 It writes the walkthrough to `kompreni/walkthroughs/<date>-<slug>.qmd` (or `.md`), meant to be committed; `out=` changes the folder.
 
-If the changes aren't committed yet, it writes the walkthrough anyway, so you can read it before deciding whether you're happy with the change. It notes at the top that its line references point at the working tree as it was, and may drift, and ends its reply with one line offering to commit the session's own changes (only those; nothing is pushed) and seal the walkthrough. Say yes, or commit yourself and run `/kompreni:seal`.
+If the changes aren't committed yet, it writes the walkthrough anyway, so you can read it before deciding whether you're happy with the change. It notes at the top that its line references point at the working tree as it was, and may drift, and ends its reply with one line offering to commit the session's own changes (only those; nothing is pushed) and seal the walkthrough. Say yes, or commit yourself and run [`/kompreni:seal`](#sealing).
 
 ### Format and rendering
 
@@ -75,11 +75,11 @@ If the changes aren't committed yet, it writes the walkthrough anyway, so you ca
 - the problem, then one concrete example traced through the code before and after the change;
 - annotated excerpts and before/after comparisons: in Quarto, Before/After tabs with the changed, added and removed lines marked; in Markdown, two labelled blocks;
 - a diagram, only if the flow changed;
-- the decisions with their evidence, honest verification, limitations, and a few questions with hidden answers (`quiz=off` to leave them out);
+- the decisions with their evidence, verification, limitations, and a few questions with hidden answers (`quiz=off` to leave them out);
 - "Useful elsewhere", when the change teaches something that applies beyond it (also listed in the front matter, so `/kompreni:recall` can find these lessons later);
 - links to earlier walkthroughs of the same files, if there are any.
 
-It's **proportionate**: for a small change it suggests `/kompreni:explain` instead, and asks before writing. The **front matter** records the range, commits, files, level and tests (`kompreni:` in the YAML). `/kompreni:recall` searches it: see [Finding earlier walkthroughs](#finding-earlier-walkthroughs).
+It's **proportionate**: for a small change it suggests `/kompreni:explain` instead, and asks before writing. The **front matter** records the range, commits, files, level and tests (`kompreni:` in the YAML). `/kompreni:recall` searches it: see [Finding earlier walkthroughs](advanced.qmd#finding-earlier-walkthroughs).
 
 ### Code tours
 
@@ -95,47 +95,41 @@ The walkthrough shares `level=`, `focus=` and history mode with `/kompreni:expla
 
 ### Sealing a walkthrough to its commit {#sealing}
 
-The flow for uncommitted changes is: write, review, commit, seal. Once the code is committed:
+A walkthrough written before its code was committed has `dirty: true`, a note that its line references may drift, and references that point at the working tree. The flow is: write, review, commit, seal. Once the code is committed:
 
 ```text
 /kompreni:seal                       # every walkthrough whose code has now been committed
 /kompreni:seal kompreni/walkthroughs/2026-12-01-retry-uploads.qmd
+/kompreni:seal kompreni/walkthroughs/2026-12-01-retry-uploads.qmd commit=abc1234
 ```
 
-Seal finds the commit by content, using the fingerprint in the walkthrough's front matter, so it works after a squash or rebase. It sets `dirty: false` and the real `tip`, removes the drift note, and re-checks every reference at that commit before replacing the file. If a file was committed with different contents, because you edited it after reading the walkthrough, seal refuses and names it. After you push, run it again to turn the references into GitHub permalinks. It never commits anything.
+Seal finds the commit by content, using the fingerprint in the walkthrough's front matter, so it works after a squash or rebase. It sets `dirty: false` and the real `tip`, removes the drift note, and re-checks every reference at that commit before replacing the file. After you push, run it again to turn the references into GitHub permalinks. It never commits anything.
 
-## Finding earlier walkthroughs
+For each walkthrough, it reports one of:
 
-`/kompreni:recall` finds the walkthroughs that already covered some files or a topic, and the lessons they recorded, and says how much the code has changed since each was written:
-
-```text
-/kompreni:recall file=src/upload.py       # what do earlier walkthroughs say about this file?
-/kompreni:recall file=src/                # ...or anything in this folder
-/kompreni:recall topic=pandas lessons     # gotchas, patterns and techniques recorded about pandas
-/kompreni:recall text="retry"             # search titles, summaries and lessons
-```
-
-Each result gives its freshness: whether later commits touched its files, whether files have since been deleted or renamed, and whether it was written for another repository (its lessons may still apply). Claude treats a walkthrough as a claim about the code as it was then, labels anything it takes from one *(walkthrough `path`)*, and checks it against the current code before relying on it. Recall reads and writes nothing else. There is no index to keep up to date: the walkthroughs' front matter is read afresh each time.
-
-Claude can also use it on its own, before changing files that have walkthroughs. To make that more dependable, add a line to your project's `CLAUDE.md`:
-
-```markdown
-- Before changing files under src/, run /kompreni:recall with those files, and apply any gotchas it finds.
-```
-
-New walkthroughs link to earlier ones that covered the same files (`kompreni.related` in the front matter), and say so when the change makes something an earlier walkthrough said untrue.
+- **sealed** to a commit, and whether GitHub links were added or were already there;
+- **waiting**, with the files that aren't committed yet;
+- **not sealed, diverged**, naming a file that was committed with different contents, for example because you edited it after reading the walkthrough. Seal refuses rather than point the walkthrough at code it doesn't describe. `/kompreni:explain since=<the walkthrough's old tip>`, or a new walkthrough, covers the difference.
 
 | Option | Values |
 |---|---|
-| `file` | A file or folder; repeat it for several |
-| `topic` | Text in a lesson's topic, such as `pandas` |
-| `kind` | `gotcha`, `pattern` or `technique` |
-| `text` | Text in a title, summary, focus or lesson |
-| `lessons` | List only the lessons |
+| a path | A walkthrough to seal; repeat it for several. With none, every walkthrough in the repository |
+| `commit` | A commit to seal to. Needed only for a walkthrough written before fingerprints existed, which has no `kompreni.blobs`. The reference check at that commit is then the only verification, so it can't be used to get past a "diverged" refusal |
+
+Some details:
+
+- Ask for a dry run to see what would change without writing anything.
+- Seal replaces the file only if every reference checks out at that commit. If one doesn't, the file is left as it was and the errors are shown.
+- A sealed `.qmd` whose HTML sits next to it (outside a Quarto project) is re-rendered.
+- If the walkthrough was already committed, sealing edits a tracked file, and that edit needs a commit of its own.
+
+## Finding earlier walkthroughs
+
+`/kompreni:recall` finds the walkthroughs that already covered some files or a topic, and the lessons they recorded. It is covered on the [advanced page](advanced.qmd#finding-earlier-walkthroughs).
 
 ## All options
 
-Every option is a `key=value` pair after the command, and all are optional. A ✓ means the command accepts it. The [mod](mod.qmd) fills in only some of them, but the command lands in your prompt box, so you can add any other option before pressing Enter.
+Every option is a `key=value` pair after the command, and all are optional. A ✓ means the command accepts it. The [mod](mod.qmd) fills in only some of them, but the command lands in your prompt box, so you can add any other option before pressing Enter. The options for `/kompreni:seal` are under [sealing](#sealing), and those for `/kompreni:recall` are on the [advanced page](advanced.qmd#finding-earlier-walkthroughs).
 
 | Option | Values (default first) | Explain | Walkthrough / code tour | In the kompreni-offer mod |
 |---|---|:-:|:-:|---|

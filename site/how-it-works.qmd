@@ -34,7 +34,7 @@ In Quarto, the lines a change touched are tinted yellow (changed), green (added)
 
 ## Recall and freshness
 
-Each walkthrough records a fingerprint of the code it describes: the git blob hash (a hash of the contents) of every file it covers, in `kompreni.blobs`. That lets Kompreni find the commit where exactly that code landed, even after a squash or rebase, which is how `/kompreni:seal` and recall work for a walkthrough written before the commit.
+Each walkthrough records a fingerprint of the code it describes: the git blob hash (a hash of the contents) of every file it covers, in `kompreni.blobs`. That lets Kompreni find the commit where exactly that code landed, even after a squash or rebase, which is how [`/kompreni:seal`](usage.qmd#sealing) and [recall](advanced.qmd#finding-earlier-walkthroughs) work for a walkthrough written before the commit.
 
 [`recall.py`](https://github.com/Bergam0t/kompreni-claude-code-skill/blob/main/skills/explain/scripts/recall.py) finds walkthroughs anywhere in the repo (tracked or untracked, not ignored) by their `kompreni:` front matter, and reads them afresh each time, so there's no index to go stale or conflict. Walkthroughs of the same commits and focus, such as a walkthrough and a code tour of one change, show as one result. Each result is checked against git: how many later commits touched its files, which of them have been deleted or renamed, and whether its commits are in your branch's history, or in this repository at all. The reference checker warns if a walkthrough's front matter can't be read this way, since recall would then miss it.
 
@@ -44,4 +44,4 @@ Each walkthrough records a fingerprint of the code it describes: the git blob ha
 
 ## Roadmap
 
-Version 0.1.0. Searching walkthroughs (`/kompreni:recall`) is the first step towards persistent knowledge. Next: learning from use whether agents consult it unprompted, or whether a hook should surface earlier walkthroughs when a file is first edited.
+Version 0.1.0. Searching walkthroughs (`/kompreni:recall`) and sealing them to their commits (`/kompreni:seal`) are the first steps towards persistent knowledge. Next: learning from use whether agents consult it unprompted, or whether a hook should surface earlier walkthroughs when a file is first edited.

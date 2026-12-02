@@ -24,6 +24,8 @@ website:
         text: Compare
       - href: usage.qmd
         text: Usage
+      - href: advanced.qmd
+        text: Advanced
       - href: mod.qmd
         text: The mod
       - href: how-it-works.qmd

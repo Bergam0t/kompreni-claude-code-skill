@@ -70,7 +70,8 @@ All three examples cover the same real change. Their sources are in [examples/](
 
 - [Usage](https://bergam0t.github.io/kompreni-claude-code-skill/usage.html): several explanations in one conversation, matching your experience (`level=`), explaining a branch, commit or range, what a walkthrough changes in your repo, and **all options**.
 - [The kompreni-offer mod](https://bergam0t.github.io/kompreni-claude-code-skill/mod.html): the buttons above the prompt, with screenshots, settings and limitations.
-- [Finding earlier walkthroughs](https://bergam0t.github.io/kompreni-claude-code-skill/usage.html#finding-earlier-walkthroughs): `/kompreni:recall`, by file or topic, with how much the code has changed since each, and a `CLAUDE.md` line so Claude checks before editing.
+- [Sealing walkthroughs](https://bergam0t.github.io/kompreni-claude-code-skill/usage.html#sealing): `/kompreni:seal` points a walkthrough written before its code was committed at the commit it landed in, and adds GitHub links after a push.
+- [Advanced: finding earlier walkthroughs](https://bergam0t.github.io/kompreni-claude-code-skill/advanced.html): `/kompreni:recall`, by file or topic, with how much the code has changed since each, and a `CLAUDE.md` line so Claude checks before editing.
 - [How it works](https://bergam0t.github.io/kompreni-claude-code-skill/how-it-works.html): evidence labels, checked references, snapshots, Before/After marks and recall.
 
 ## Testing
@@ -82,4 +83,4 @@ All three examples cover the same real change. Their sources are in [examples/](
 
 ## Roadmap
 
-Version 0.1.0. `/kompreni:recall` is the first step towards persistent knowledge across walkthroughs. See [HANDOVER-original.md](HANDOVER-original.md).
+Version 0.1.0. `/kompreni:recall` and `/kompreni:seal` are the first steps towards persistent knowledge across walkthroughs. See [HANDOVER-original.md](HANDOVER-original.md).
